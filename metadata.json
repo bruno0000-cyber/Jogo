@@ -1,0 +1,6 @@
+{
+  "name": "Sabuk RPG",
+  "description": "RPG de ação inspirado em The Legend of Mir 2 com estética híbrida ASCII e pixel art, 3 classes, pets evolutivos, forja, loja e bosses com fases.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

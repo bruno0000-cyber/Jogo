@@ -1,0 +1,2766 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0d0a10">
+<title>Sabuk RPG — Lendas de Mir</title>
+<style>
+:root{
+  --bg:#0d0a10;
+  --panel:rgba(16,12,20,.90);
+  --panel-solid:#16111c;
+  --border:#5e4630;
+  --border-hi:#c89d54;
+  --text:#f5eedc;
+  --muted:#a69b8d;
+  --hp:#e53935;
+  --hp-hi:#ff6f60;
+  --mp:#1e88e5;
+  --mp-hi:#64b5f6;
+  --xp:#ffb300;
+  --gold:#ffd54f;
+  --common:#b0bec5;
+  --rare:#42a5f5;
+  --epic:#ab47bc;
+  --legendary:#ffca28;
+  --mythic:#ff3d57;
+  --good:#66bb6a;
+  --bad:#ef5350;
+  --safe-t:env(safe-area-inset-top,0px);
+  --safe-b:env(safe-area-inset-bottom,0px);
+  --safe-l:env(safe-area-inset-left,0px);
+  --safe-r:env(safe-area-inset-right,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;}
+html,body{
+  margin:0;padding:0;width:100%;height:100%;overflow:hidden;
+  background:var(--bg);color:var(--text);
+  font-family:"Courier New",Consolas,Monaco,monospace;
+  touch-action:none;overscroll-behavior:none;
+}
+#game-wrap{position:fixed;inset:0;width:100vw;height:100dvh;overflow:hidden;background:#0d0a10;}
+#game-canvas{display:block;width:100%;height:100%;image-rendering:pixelated;}
+
+/* Start Screen */
+#start-screen{
+  position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  background:radial-gradient(ellipse at center,rgba(32,18,30,.72) 0%,rgba(10,7,14,.94) 100%);
+  padding:calc(12px + var(--safe-t)) calc(14px + var(--safe-r)) calc(14px + var(--safe-b)) calc(14px + var(--safe-l));
+  overflow-y:auto;touch-action:pan-y;
+}
+#start-screen.hidden{display:none;}
+.title-badge{
+  font-size:11px;letter-spacing:3px;color:var(--gold);
+  border:1px solid var(--border);background:rgba(28,18,22,.85);
+  padding:3px 12px;border-radius:4px;margin-bottom:6px;text-transform:uppercase;
+}
+.title-main{
+  margin:0;font-size:clamp(28px,6vw,48px);font-weight:900;letter-spacing:3px;
+  color:#ffd54f;text-shadow:0 3px 0 #6d2608,0 0 22px rgba(255,140,20,.45);
+  text-align:center;line-height:1.05;
+}
+.title-sub{
+  margin:4px 0 14px;font-size:12px;color:#d6cbb8;text-align:center;letter-spacing:1px;
+}
+.class-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:8px;
+  width:100%;max-width:700px;margin-bottom:14px;
+}
+.class-card{
+  background:rgba(22,16,28,.92);border:2px solid #3c2e40;border-radius:8px;
+  padding:10px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;
+  transition:transform .12s,border-color .15s,box-shadow .15s;
+}
+.class-card:active{transform:scale(.97);}
+.class-card.selected{
+  border-color:var(--gold);
+  box-shadow:0 0 0 1px rgba(255,213,79,.4),0 0 18px rgba(255,179,0,.28);
+  background:rgba(36,24,38,.96);
+}
+.class-glyph{
+  width:46px;height:46px;border-radius:6px;display:flex;align-items:center;justify-content:center;
+  font-size:26px;font-weight:900;margin-bottom:6px;border:1px solid rgba(255,255,255,.22);
+}
+.class-name{font-size:14px;font-weight:900;letter-spacing:1px;margin-bottom:2px;}
+.class-role{font-size:10px;color:var(--muted);text-align:center;margin-bottom:6px;}
+.class-stats{font-size:10px;line-height:1.35;color:#e6dcc8;text-align:center;width:100%;}
+.class-skills{
+  margin-top:6px;padding-top:5px;border-top:1px dashed #3d3142;
+  font-size:9px;color:#cbbba2;line-height:1.3;text-align:left;width:100%;
+}
+.start-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:100%;max-width:520px;}
+.btn-primary,.btn-secondary,.btn-danger{
+  font-family:inherit;font-weight:900;letter-spacing:1.2px;cursor:pointer;
+  border-radius:7px;padding:12px 22px;font-size:14px;border:2px solid;
+  text-transform:uppercase;min-height:46px;transition:transform .1s,filter .12s;
+}
+.btn-primary:active,.btn-secondary:active,.btn-danger:active{transform:scale(.96);}
+.btn-primary{
+  background:linear-gradient(180deg,#d88a24,#9b4d0e);border-color:#ffd54f;color:#fff7e0;
+  box-shadow:0 3px 0 #572704,0 6px 16px rgba(0,0,0,.5);
+}
+.btn-secondary{
+  background:linear-gradient(180deg,#2d3848,#1a202c);border-color:#78909c;color:#e1eef5;
+}
+.btn-danger{
+  background:linear-gradient(180deg,#b71c1c,#7f0000);border-color:#ff6f60;color:#fff;
+}
+.btn-sm{padding:7px 11px;font-size:11px;min-height:36px;letter-spacing:.5px;border-radius:5px;}
+.start-hint{margin-top:10px;font-size:10px;color:#8e8274;text-align:center;}
+
+@media(max-width:540px){
+  .class-grid{grid-template-columns:1fr;gap:7px;max-width:360px;}
+  .class-card{flex-direction:row;align-items:center;gap:10px;padding:8px 10px;text-align:left;}
+  .class-glyph{margin-bottom:0;flex-shrink:0;}
+  .class-info-wrap{flex:1;min-width:0;}
+  .class-role,.class-stats{text-align:left;}
+  .class-skills{margin-top:3px;padding-top:3px;font-size:9.5px;}
+}
+
+/* Top HUD */
+#hud-top{
+  position:fixed;top:calc(6px + var(--safe-t));left:calc(6px + var(--safe-l));right:calc(6px + var(--safe-r));
+  z-index:20;display:flex;justify-content:space-between;align-items:flex-start;gap:6px;pointer-events:none;
+}
+.hud-card{
+  pointer-events:auto;background:var(--panel);border:1px solid var(--border);
+  border-radius:7px;padding:5px 7px;backdrop-filter:blur(2px);
+  box-shadow:0 2px 8px rgba(0,0,0,.55);
+}
+#player-panel{min-width:162px;max-width:215px;flex-shrink:0;}
+.p-head{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11px;font-weight:900;margin-bottom:3px;}
+.p-zone{font-size:9.5px;color:#e0c07a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px;}
+.bar{position:relative;height:11px;background:#1e161d;border:1px solid #3c2f3b;border-radius:3px;overflow:hidden;margin-bottom:3px;}
+.bar.sm{height:7px;margin-bottom:2px;}
+.bar-fill{height:100%;transition:width .12s linear;}
+.bar-fill.hp{background:linear-gradient(90deg,#b71c1c,#f44336);}
+.bar-fill.mp{background:linear-gradient(90deg,#0d47a1,#42a5f5);}
+.bar-fill.xp{background:linear-gradient(90deg,#e65100,#ffd54f);}
+.bar-fill.pet{background:linear-gradient(90deg,#2e7d32,#81c784);}
+.bar-txt{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:8.5px;font-weight:900;color:#fff;text-shadow:0 1px 2px #000;letter-spacing:.3px;
+}
+.p-meta{display:flex;justify-content:space-between;align-items:center;font-size:10px;color:#f5d68a;margin-top:1px;}
+.pet-mini{font-size:9px;color:#a5d6a7;margin-top:1px;display:flex;justify-content:space-between;align-items:center;}
+
+.hud-tools{display:flex;flex-direction:column;align-items:flex-end;gap:4px;pointer-events:auto;}
+.tool-row{display:flex;gap:4px;align-items:center;}
+.tool-btn{
+  position:relative;min-width:40px;height:38px;padding:0 7px;
+  background:var(--panel);border:1px solid var(--border);border-radius:7px;
+  color:var(--text);font-family:inherit;font-size:11px;font-weight:900;
+  display:flex;align-items:center;justify-content:center;gap:3px;cursor:pointer;
+}
+.tool-btn:active{transform:scale(.93);}
+.tool-btn.active{border-color:var(--good);color:#b9f6ca;background:rgba(24,54,32,.9);}
+.badge-dot{
+  position:absolute;top:-3px;right:-3px;min-width:14px;height:14px;padding:0 3px;
+  border-radius:99px;background:#ff3d57;color:#fff;font-size:9px;font-weight:900;
+  display:none;align-items:center;justify-content:center;border:1px solid #fff;
+}
+.badge-dot.show{display:flex;}
+.zone-pill{
+  background:rgba(18,12,24,.88);border:1px solid var(--border);border-radius:5px;
+  padding:2px 7px;font-size:10px;color:#ffd54f;font-weight:700;text-align:right;max-width:170px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+
+/* Boss Bar */
+#boss-hud{
+  position:fixed;top:calc(96px + var(--safe-t));left:50%;transform:translateX(-50%);
+  width:min(360px,calc(100vw - 24px));z-index:19;display:none;pointer-events:none;
+  background:rgba(24,10,16,.90);border:1px solid #c62828;border-radius:7px;padding:4px 8px;
+  box-shadow:0 0 14px rgba(229,57,53,.4);
+}
+#boss-hud.show{display:block;}
+.boss-head{display:flex;justify-content:space-between;font-size:11px;font-weight:900;color:#ff8a80;margin-bottom:2px;}
+.boss-bar{position:relative;height:12px;background:#20080a;border:1px solid #8e0000;border-radius:3px;overflow:hidden;}
+.boss-fill{height:100%;background:linear-gradient(90deg,#7f0000,#e53935,#ff6e40);transition:width .1s linear;}
+
+/* Contextual Interact Button */
+#interact-btn{
+  position:fixed;bottom:calc(168px + var(--safe-b));left:50%;transform:translateX(-50%);
+  z-index:25;display:none;padding:9px 16px;min-height:42px;
+  background:linear-gradient(180deg,#2e7d32,#1b5e20);border:2px solid #a5d6a7;
+  color:#fff;font-family:inherit;font-size:12px;font-weight:900;border-radius:22px;
+  box-shadow:0 4px 14px rgba(0,0,0,.6);cursor:pointer;white-space:nowrap;
+}
+#interact-btn.show{display:flex;align-items:center;gap:6px;}
+#interact-btn:active{transform:translateX(-50%) scale(.95);}
+
+/* Combat Log */
+#combat-log{
+  position:fixed;bottom:calc(8px + var(--safe-b));left:50%;transform:translateX(-50%);
+  width:min(320px,calc(100vw - 260px));max-width:44vw;min-width:130px;
+  z-index:15;pointer-events:none;
+  display:flex;flex-direction:column;gap:2px;align-items:center;text-align:center;
+}
+.log-line{
+  font-size:9.5px;line-height:1.25;padding:1px 6px;border-radius:4px;
+  background:rgba(12,9,16,.72);color:#e6dcc8;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;max-width:100%;border:1px solid rgba(94,70,48,.35);
+}
+
+/* Mobile Controls */
+#joystick-zone{
+  position:fixed;bottom:calc(16px + var(--safe-b));left:calc(14px + var(--safe-l));
+  width:132px;height:132px;z-index:22;touch-action:none;
+}
+.joy-base{
+  position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle,rgba(35,28,42,.52) 0%,rgba(16,12,20,.65) 100%);
+  border:2px solid rgba(200,157,84,.48);box-shadow:inset 0 0 12px rgba(0,0,0,.55);
+}
+.joy-cross{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:rgba(200,157,84,.38);font-size:20px;pointer-events:none;}
+.joy-knob{
+  position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;
+  border-radius:50%;background:radial-gradient(circle at 35% 30%,#e6c278,#8a622a);
+  border:2px solid #fff3cf;box-shadow:0 3px 10px rgba(0,0,0,.6);pointer-events:none;
+}
+
+#action-pad{
+  position:fixed;bottom:calc(14px + var(--safe-b));right:calc(12px + var(--safe-r));
+  z-index:22;width:186px;height:178px;touch-action:none;
+}
+.act-btn{
+  position:absolute;border-radius:50%;border:2px solid;cursor:pointer;
+  font-family:inherit;font-weight:900;color:#fff;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  box-shadow:0 4px 12px rgba(0,0,0,.55);overflow:hidden;padding:0;
+}
+.act-btn:active{transform:scale(.92);}
+.act-btn.attack{
+  width:76px;height:76px;right:2px;bottom:2px;
+  background:radial-gradient(circle at 35% 30%,#ef5350,#8e0000);border-color:#ffd54f;font-size:13px;
+}
+.act-btn.skill{
+  width:56px;height:56px;font-size:10px;line-height:1.1;
+  background:radial-gradient(circle at 35% 30%,#4e3b64,#221630);border-color:#c89d54;
+}
+#btn-sk1{right:86px;bottom:8px;}
+#btn-sk2{right:66px;bottom:72px;}
+#btn-sk3{right:4px;bottom:88px;}
+.act-btn.pot{
+  width:46px;height:46px;font-size:10px;border-width:2px;
+}
+#btn-hp{right:136px;bottom:68px;background:radial-gradient(circle at 35% 30%,#c62828,#5b0a0a);border-color:#ff8a80;}
+#btn-mp{right:122px;bottom:122px;background:radial-gradient(circle at 35% 30%,#1565c0,#072752);border-color:#90caf9;}
+.act-ico{font-size:17px;line-height:1;}
+.act-lbl{font-size:8.5px;margin-top:1px;letter-spacing:.3px;}
+.pot-cnt{position:absolute;bottom:2px;right:5px;font-size:10px;font-weight:900;text-shadow:0 1px 2px #000;}
+.cd-overlay{
+  position:absolute;inset:0;background:rgba(0,0,0,.72);color:#ffd54f;
+  display:none;align-items:center;justify-content:center;font-size:15px;font-weight:900;
+}
+.cd-overlay.show{display:flex;}
+.no-mp{filter:grayscale(.75) brightness(.72);}
+
+/* Landscape Tweaks */
+@media(orientation:landscape){
+  #boss-hud{top:calc(6px + var(--safe-t));width:min(320px,42vw);}
+  #joystick-zone{width:118px;height:118px;bottom:calc(12px + var(--safe-b));}
+  #action-pad{width:176px;height:168px;bottom:calc(10px + var(--safe-b));}
+  #interact-btn{bottom:calc(132px + var(--safe-b));}
+  #combat-log{bottom:calc(6px + var(--safe-b));max-width:46vw;}
+  .class-grid{max-width:680px;}
+}
+@media(orientation:portrait) and (max-width:480px){
+  #combat-log{
+    bottom:calc(154px + var(--safe-b));
+    width:min(280px,calc(100vw - 24px));max-width:92vw;
+  }
+  #interact-btn{bottom:calc(200px + var(--safe-b));}
+}
+
+/* Modals */
+.modal-backdrop{
+  position:fixed;inset:0;z-index:80;background:rgba(6,4,10,.78);
+  display:none;align-items:center;justify-content:center;
+  padding:calc(12px + var(--safe-t)) calc(10px + var(--safe-r)) calc(12px + var(--safe-b)) calc(10px + var(--safe-l));
+  touch-action:auto;
+}
+.modal-backdrop.open{display:flex;}
+.modal-box{
+  width:min(540px,100%);max-height:min(88dvh,640px);
+  background:var(--panel-solid);border:2px solid var(--border-hi);border-radius:10px;
+  display:flex;flex-direction:column;overflow:hidden;
+  box-shadow:0 12px 38px rgba(0,0,0,.85);
+}
+.modal-head{
+  display:flex;justify-content:space-between;align-items:center;padding:10px 12px;
+  background:#221828;border-bottom:1px solid var(--border);
+}
+.modal-title{font-size:14px;font-weight:900;color:var(--gold);letter-spacing:1px;}
+.modal-close{
+  width:38px;height:38px;border-radius:6px;border:1px solid #6b4e38;
+  background:#2d1f2e;color:#fff;font-size:16px;font-weight:900;cursor:pointer;
+}
+.modal-tabs{display:flex;border-bottom:1px solid var(--border);background:#1b1320;}
+.tab-btn{
+  flex:1;padding:9px 4px;border:none;background:transparent;color:var(--muted);
+  font-family:inherit;font-size:11px;font-weight:900;cursor:pointer;min-height:40px;
+  border-bottom:2px solid transparent;
+}
+.tab-btn.active{color:var(--gold);border-bottom-color:var(--gold);background:rgba(255,213,79,.08);}
+.modal-body{
+  padding:10px 12px;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  flex:1;touch-action:pan-y;
+}
+.gold-bar{
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;
+  font-size:11px;padding:6px 8px;margin-bottom:8px;
+  background:#211926;border:1px solid #413247;border-radius:6px;
+}
+.item-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:6px;}
+.item-card{
+  background:#1f1826;border:2px solid #45384d;border-radius:7px;padding:7px;
+  cursor:pointer;display:flex;flex-direction:column;gap:3px;min-height:66px;
+}
+.item-card.selected{box-shadow:0 0 0 1px #fff,0 0 10px rgba(255,213,79,.35);}
+.item-top{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:900;}
+.item-ico{
+  width:24px;height:24px;border-radius:4px;display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:900;background:#120d17;border:1px solid rgba(255,255,255,.2);flex-shrink:0;
+}
+.item-meta{font-size:9.5px;color:#d6cbb8;line-height:1.3;}
+.detail-box{
+  margin-top:8px;padding:9px;background:#120e17;border:1px solid var(--border);border-radius:7px;
+}
+.stat-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px dashed #2e2433;font-size:11.5px;}
+.stat-row:last-child{border-bottom:none;}
+.plus-btn{
+  min-width:34px;height:30px;border-radius:5px;border:1px solid var(--gold);
+  background:#3e2c14;color:var(--gold);font-family:inherit;font-weight:900;cursor:pointer;
+}
+.toast{
+  position:fixed;top:calc(68px + var(--safe-t));left:50%;transform:translateX(-50%);
+  z-index:95;background:rgba(20,14,26,.94);border:1px solid var(--gold);color:#fff2cc;
+  padding:7px 14px;border-radius:8px;font-size:12px;font-weight:900;
+  box-shadow:0 6px 20px rgba(0,0,0,.7);pointer-events:none;opacity:0;transition:opacity .2s;
+  max-width:90vw;text-align:center;
+}
+.toast.show{opacity:1;}
+.row-gap{display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
+.npc-card{
+  background:#1f1727;border:1px solid #4e3b52;border-radius:7px;padding:9px;margin-bottom:7px;
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+}
+.muted{color:var(--muted);}
+.good{color:var(--good);}
+.bad{color:var(--bad);}
+</style>
+</head>
+<body>
+<div id="game-wrap">
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Start Screen -->
+  <div id="start-screen">
+    <div class="title-badge">⚔ Lendas de Mir • ASCII + Pixel ⚔</div>
+    <h1 class="title-main">SABUK RPG</h1>
+    <div class="title-sub">Escolha sua classe e conquiste o Templo de Sabuk</div>
+    <div class="class-grid" id="class-grid"></div>
+    <div class="start-actions">
+      <button class="btn-primary" id="btn-continue" style="display:none">Continuar</button>
+      <button class="btn-primary" id="btn-newgame">Iniciar Jornada</button>
+    </div>
+    <div class="start-hint">Mobile: Analógico à esquerda • Botões à direita | PC: WASD • Espaço • Q/E/R • I</div>
+  </div>
+
+  <!-- Top HUD -->
+  <div id="hud-top">
+    <div class="hud-card" id="player-panel">
+      <div class="p-head">
+        <span id="hud-cls">Guerreiro</span>
+        <span id="hud-lv" style="color:#ffd54f">Nv.1</span>
+      </div>
+      <div class="bar"><div class="bar-fill hp" id="bar-hp" style="width:100%"></div><div class="bar-txt" id="txt-hp">100/100</div></div>
+      <div class="bar"><div class="bar-fill mp" id="bar-mp" style="width:100%"></div><div class="bar-txt" id="txt-mp">50/50</div></div>
+      <div class="bar sm"><div class="bar-fill xp" id="bar-xp" style="width:0%"></div></div>
+      <div class="p-meta">
+        <span id="hud-gold">💰 0</span>
+        <span id="hud-stones">💎 0</span>
+      </div>
+      <div class="pet-mini">
+        <span id="hud-pet">🐺 Lobo Nv.1</span>
+        <span id="hud-pet-lv">XP 0%</span>
+      </div>
+    </div>
+
+    <div class="hud-tools">
+      <div class="tool-row">
+        <button class="tool-btn active" id="btn-autoloot" title="Auto-Coleta">🧲</button>
+        <button class="tool-btn" id="btn-inv" title="Inventário">🎒<span class="badge-dot" id="inv-dot"></span></button>
+        <button class="tool-btn" id="btn-mute" title="Áudio">🔊</button>
+        <button class="tool-btn" id="btn-menu" title="Menu">☰</button>
+      </div>
+      <div class="zone-pill" id="hud-zone">Vila de Sabuk</div>
+    </div>
+  </div>
+
+  <!-- Boss HP Bar -->
+  <div id="boss-hud">
+    <div class="boss-head">
+      <span id="boss-name">Boss</span>
+      <span id="boss-phase">F1</span>
+    </div>
+    <div class="boss-bar">
+      <div class="boss-fill" id="boss-fill" style="width:100%"></div>
+      <div class="bar-txt" id="boss-txt">500/500</div>
+    </div>
+  </div>
+
+  <!-- Contextual Interact Button -->
+  <button id="interact-btn"></button>
+
+  <!-- Combat Log -->
+  <div id="combat-log"></div>
+
+  <!-- Mobile Controls -->
+  <div id="joystick-zone">
+    <div class="joy-base"></div>
+    <div class="joy-cross">✚</div>
+    <div class="joy-knob" id="joy-knob"></div>
+  </div>
+
+  <div id="action-pad">
+    <button class="act-btn pot" id="btn-mp"><span class="act-ico">💧</span><span class="act-lbl">MP</span><span class="pot-cnt" id="cnt-mp">3</span></button>
+    <button class="act-btn pot" id="btn-hp"><span class="act-ico">🧪</span><span class="act-lbl">HP</span><span class="pot-cnt" id="cnt-hp">5</span></button>
+    <button class="act-btn skill" id="btn-sk3"><span class="act-ico" id="ico-sk3">🛡</span><span class="act-lbl" id="lbl-sk3">Escudo</span><div class="cd-overlay" id="cd-sk3"></div></button>
+    <button class="act-btn skill" id="btn-sk2"><span class="act-ico" id="ico-sk2">⚡</span><span class="act-lbl" id="lbl-sk2">Invest.</span><div class="cd-overlay" id="cd-sk2"></div></button>
+    <button class="act-btn skill" id="btn-sk1"><span class="act-ico" id="ico-sk1">🌀</span><span class="act-lbl" id="lbl-sk1">Giro</span><div class="cd-overlay" id="cd-sk1"></div></button>
+    <button class="act-btn attack" id="btn-atk"><span class="act-ico" id="ico-atk">⚔</span><span class="act-lbl">ATK</span></button>
+  </div>
+
+  <!-- Inventory / Character Modal -->
+  <div class="modal-backdrop" id="modal-inv">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div class="modal-title">🎒 Inventário & Herói</div>
+        <button class="modal-close" data-close="modal-inv">✕</button>
+      </div>
+      <div class="modal-tabs">
+        <button class="tab-btn active" data-tab="bag">Bolsa</button>
+        <button class="tab-btn" data-tab="equip">Equip. & Status</button>
+        <button class="tab-btn" data-tab="pet">Companheiro</button>
+      </div>
+      <div class="modal-body" id="inv-body"></div>
+    </div>
+  </div>
+
+  <!-- NPC / Menu Modal -->
+  <div class="modal-backdrop" id="modal-npc">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div class="modal-title" id="npc-title">NPC</div>
+        <button class="modal-close" data-close="modal-npc">✕</button>
+      </div>
+      <div class="modal-body" id="npc-body"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+"use strict";
+(()=>{
+/* =========================================================
+   1. CONSTANTES & DADOS DO MUNDO
+========================================================= */
+const SAVE_KEY = "sabuk_mir2_ascii_v1";
+const TILE = 32;
+const MAP_W = 32;
+const MAP_H = 24;
+
+const RARITIES = [
+  {id:0,name:"Comum",color:"#b0bec5",mult:1.0,price:25,glow:false},
+  {id:1,name:"Raro",color:"#42a5f5",mult:1.38,price:70,glow:false},
+  {id:2,name:"Épico",color:"#ab47bc",mult:1.85,price:175,glow:true},
+  {id:3,name:"Lendário",color:"#ffca28",mult:2.55,price:420,glow:true},
+  {id:4,name:"Mítico",color:"#ff3d57",mult:3.45,price:950,glow:true}
+];
+
+const SLOTS = [
+  {id:"weapon",name:"Arma",icon:"/"},
+  {id:"armor",name:"Armadura",icon:"H"},
+  {id:"helm",name:"Elmo",icon:"^"},
+  {id:"ring",name:"Anel",icon:"o"},
+  {id:"amulet",name:"Amuleto",icon:"&"}
+];
+
+const ITEM_NAMES = {
+  weapon:["Espada Curta","Lâmina de Bicheon","Cajado de Jade","Sabre Sangrento","Machado de Guerra","Cajado Arcano","Talismã Solar","Lâmina do Dragão"],
+  armor:["Túnica Rústica","Cota de Malha","Manto Taoísta","Armadura Real","Couraça de Osso","Robe da Víbora","Manto Sombrio","Armadura de Sabuk"],
+  helm:["Capuz de Couro","Elmo de Ferro","Diadema Místico","Coroa de Bicheon","Máscara Tóxica","Elmo do Dragão"],
+  ring:["Anel de Cobre","Anel de Safira","Anel do Destino","Selo Carmesim","Anel Ancestral"],
+  amulet:["Pingente Velho","Amuleto de Jade","Colar da Víbora","Relíquia Sagrada","Coração do Dragão"]
+};
+
+const CLASSES = {
+  warrior:{
+    id:"warrior",name:"Guerreiro",glyph:"@",bg:"#7b1fa2",tileBg:"#8e2424",color:"#ffcf70",
+    role:"Tanque / Corpo a Corpo",
+    hp:155,mp:50,atk:18,mag:6,def:10,spd:138,range:44,atkCd:.42,
+    passive:"Fúria de Aço: +15% Crítico e +20% HP máx.",
+    atkIcon:"⚔",
+    skills:[
+      {name:"Giro",full:"Corte Giratório",ico:"🌀",mp:12,cd:4.2,desc:"Golpe 360° em área."},
+      {name:"Invest.",full:"Investida",ico:"⚡",mp:14,cd:6.0,desc:"Avanço com Stun (1.8s)."},
+      {name:"Escudo",full:"Escudo de Ferro",ico:"🛡",mp:18,cd:11.0,desc:"-55% dano por 6s."}
+    ]
+  },
+  mage:{
+    id:"mage",name:"Mago",glyph:"@",bg:"#1565c0",tileBg:"#1a4e8c",color:"#80e8ff",
+    role:"Dano em Área / Alcance",
+    hp:98,mp:115,atk:11,mag:22,def:5,spd:132,range:210,atkCd:.46,
+    passive:"Meditação: regenera MP rapidamente.",
+    atkIcon:"✦",
+    skills:[
+      {name:"Fogo",full:"Bola de Fogo",ico:"🔥",mp:14,cd:3.0,desc:"Projétil explosivo em área."},
+      {name:"Nova",full:"Nova Arcana",ico:"❄",mp:22,cd:6.5,desc:"Onda em área + repulsão."},
+      {name:"Barreira",full:"Barreira de Mana",ico:"💠",mp:16,cd:12.0,desc:"Absorve 65% dano c/ MP (8s)."}
+    ]
+  },
+  taoist:{
+    id:"taoist",name:"Taoísta",glyph:"@",bg:"#2e7d32",tileBg:"#1d6346",color:"#b9f6ca",
+    role:"Suporte / Veneno / Pets",
+    hp:122,mp:95,atk:14,mag:17,def:8,spd:136,range:165,atkCd:.45,
+    passive:"Vínculo Espiritual: Pet +35% dano e vel.",
+    atkIcon:"☯",
+    skills:[
+      {name:"Veneno",full:"Veneno Contínuo",ico:"☠",mp:14,cd:4.2,desc:"Nuvem tóxica DoT por 6s."},
+      {name:"Cura",full:"Cura Sagrada",ico:"✚",mp:20,cd:7.5,desc:"Cura jogador, pet e guardião."},
+      {name:"Selo",full:"Selo & Guardião",ico:"💀",mp:26,cd:14.0,desc:"Escudo + invoca Esqueleto."}
+    ]
+  }
+};
+
+const PET_STAGES = [
+  {minLv:1,name:"Lobo",glyph:"w",bg:"#455a64",fg:"#cfd8dc",scale:.78,dmgMult:.72,spd:142,cd:1.05,range:38,aoe:0,ranged:false,special:"Mordida Ágil"},
+  {minLv:5,name:"Lobo Alfa",glyph:"W",bg:"#607d8b",fg:"#ffe082",scale:.92,dmgMult:1.05,spd:156,cd:.88,range:44,aoe:0,ranged:false,special:"Uivo & Crítico +20%"},
+  {minLv:10,name:"Dragãozinho",glyph:"d",bg:"#bf360c",fg:"#ffd180",scale:1.04,dmgMult:1.45,spd:148,cd:.92,range:125,aoe:0,ranged:true,special:"Sopro de Fogo"},
+  {minLv:16,name:"Dragão Ancestral",glyph:"D",bg:"#8e0000",fg:"#ffea00",scale:1.22,dmgMult:2.1,spd:152,cd:.85,range:155,aoe:44,ranged:true,special:"Chama Ancestral (Área)"}
+];
+
+const ZONES = [
+  {
+    id:"town",name:"Vila de Sabuk",reqLv:1,safe:true,theme:"town",
+    mobs:[],boss:null
+  },
+  {
+    id:"bicheon",name:"Planície de Bicheon",reqLv:1,safe:false,theme:"plains",
+    mobs:[
+      {name:"Esqueleto",glyph:"s",bg:"#4a4e57",fg:"#eceff1",hp:48,atk:9,def:2,spd:66,xp:18,gold:9,range:28},
+      {name:"Javali",glyph:"b",bg:"#5d4037",fg:"#ffcc80",hp:66,atk:12,def:4,spd:74,xp:24,gold:12,range:30}
+    ],
+    boss:{
+      name:"Rei Osso",glyph:"B",bg:"#3e2723",fg:"#fff59d",hp:560,atk:24,def:6,spd:68,xp:180,gold:130,range:38,lv:5,
+      unlocks:"bug",patterns:["charge","nova"]
+    }
+  },
+  {
+    id:"bug",name:"Caverna de Bug",reqLv:5,safe:false,theme:"cave",
+    mobs:[
+      {name:"Zumbi",glyph:"z",bg:"#2e4b34",fg:"#a5d6a7",hp:118,atk:19,def:6,spd:58,xp:38,gold:18,range:30},
+      {name:"Besouro Tóxico",glyph:"c",bg:"#335421",fg:"#c6ff00",hp:98,atk:22,def:8,spd:78,xp:42,gold:21,range:32,poison:true}
+    ],
+    boss:{
+      name:"Lorde Zumbi",glyph:"Z",bg:"#1b4328",fg:"#b2ff59",hp:1180,atk:36,def:10,spd:64,xp:340,gold:250,range:40,lv:10,
+      unlocks:"snake",patterns:["nova","charge"]
+    }
+  },
+  {
+    id:"snake",name:"Mina de Serpentes",reqLv:10,safe:false,theme:"mine",
+    mobs:[
+      {name:"Víbora",glyph:"v",bg:"#1a4f4a",fg:"#64ffda",hp:185,atk:30,def:9,spd:88,xp:62,gold:30,range:30,poison:true},
+      {name:"Arqueiro Sombrio",glyph:"a",bg:"#4a2a3a",fg:"#ffab91",hp:150,atk:34,def:7,spd:72,xp:68,gold:34,range:185,ranged:true}
+    ],
+    boss:{
+      name:"Rainha Víbora",glyph:"V",bg:"#004d40",fg:"#76ff03",hp:2150,atk:52,def:14,spd:78,xp:620,gold:460,range:42,lv:15,
+      unlocks:"temple",patterns:["volley","nova"]
+    }
+  },
+  {
+    id:"temple",name:"Templo de Sabuk",reqLv:15,safe:false,theme:"temple",
+    mobs:[
+      {name:"Demônio",glyph:"d",bg:"#6a1515",fg:"#ff8a65",hp:310,atk:48,def:16,spd:84,xp:105,gold:54,range:36},
+      {name:"Cavaleiro Sombrio",glyph:"k",bg:"#281f38",fg:"#ea80fc",hp:370,atk:54,def:22,spd:78,xp:120,gold:62,range:38}
+    ],
+    boss:{
+      name:"Dragão Negro",glyph:"Ω",bg:"#4a0018",fg:"#ffca28",hp:4200,atk:76,def:22,spd:82,xp:1350,gold:1100,range:48,lv:22,
+      unlocks:null,patterns:["charge","meteors","volley"]
+    }
+  }
+];
+
+/* Tile types & visual themes */
+const THEME_PAL = {
+  town:{
+    floor:{bg:"#3b342b",fg:"#574c3f",ch:"·"},
+    path:{bg:"#5a4a38",fg:"#7c674f",ch:"░"},
+    grass:{bg:"#23492a",fg:"#387342",ch:","},
+    wall:{bg:"#251e22",fg:"#7a6352",ch:"▓"},
+    water:{bg:"#16476d",fg:"#53a6dc",ch:"≈"},
+    bridge:{bg:"#6e4926",fg:"#a97947",ch:"═"},
+    pillar:{bg:"#473c36",fg:"#d4b483",ch:"╬"},
+    hazard:{bg:"#3b342b",fg:"#574c3f",ch:"·"}
+  },
+  plains:{
+    floor:{bg:"#244626",fg:"#3c6b3a",ch:"\""},
+    path:{bg:"#5a4832",fg:"#806848",ch:"·"},
+    grass:{bg:"#1f3e21",fg:"#2f5f31",ch:","},
+    wall:{bg:"#3d352e",fg:"#736456",ch:"▓"},
+    water:{bg:"#1a4d70",fg:"#5bb2e5",ch:"≈"},
+    bridge:{bg:"#724a25",fg:"#b8834d",ch:"═"},
+    pillar:{bg:"#4b4640",fg:"#9c9489",ch:"╬"},
+    hazard:{bg:"#244626",fg:"#3c6b3a",ch:"·"}
+  },
+  cave:{
+    floor:{bg:"#272c2a",fg:"#3e4a44",ch:"·"},
+    path:{bg:"#343a36",fg:"#535f57",ch:"░"},
+    grass:{bg:"#233326",fg:"#3c5c3f",ch:"\""},
+    wall:{bg:"#141918",fg:"#4e5e57",ch:"▓"},
+    water:{bg:"#224219",fg:"#8be04e",ch:"≈"},
+    bridge:{bg:"#4e4235",fg:"#8c7860",ch:"═"},
+    pillar:{bg:"#2f3632",fg:"#82948a",ch:"╬"},
+    hazard:{bg:"#2a4d1e",fg:"#9cff57",ch:"~"}
+  },
+  mine:{
+    floor:{bg:"#322d2c",fg:"#544b48",ch:"·"},
+    path:{bg:"#493e36",fg:"#78685a",ch:"░"},
+    grass:{bg:"#1f3c3b",fg:"#356b67",ch:"\""},
+    wall:{bg:"#1a1618",fg:"#665568",ch:"▓"},
+    water:{bg:"#0e4742",fg:"#4de8d0",ch:"≈"},
+    bridge:{bg:"#684d31",fg:"#ab8357",ch:"═"},
+    pillar:{bg:"#384e4c",fg:"#64ffda",ch:"╬"},
+    hazard:{bg:"#174a44",fg:"#64ffda",ch:"~"}
+  },
+  temple:{
+    floor:{bg:"#241d26",fg:"#3f3142",ch:"·"},
+    path:{bg:"#5a1822",fg:"#9e3645",ch:"░"},
+    grass:{bg:"#2c1c28",fg:"#512e47",ch:"\""},
+    wall:{bg:"#120c14",fg:"#6e3b46",ch:"▓"},
+    water:{bg:"#7a1f0a",fg:"#ff8f2c",ch:"≈"},
+    bridge:{bg:"#4d3a36",fg:"#b08f72",ch:"═"},
+    pillar:{bg:"#382936",fg:"#d4af37",ch:"╬"},
+    hazard:{bg:"#701909",fg:"#ff6d00",ch:"~"}
+  }
+};
+
+/* =========================================================
+   2. ÁUDIO PROCEDURAL (WEB AUDIO API)
+========================================================= */
+const SFX = {
+  ctx:null,muted:false,
+  unlock(){
+    if(!this.ctx){
+      const AC=window.AudioContext||window.webkitAudioContext;
+      if(AC) this.ctx=new AC();
+    }
+    if(this.ctx && this.ctx.state==="suspended") this.ctx.resume().catch(()=>{});
+  },
+  tone(freq,endFreq,dur,type="sine",vol=0.11,delay=0){
+    if(this.muted||!this.ctx) return;
+    try{
+      const t=this.ctx.currentTime+delay;
+      const o=this.ctx.createOscillator(),g=this.ctx.createGain();
+      o.type=type;o.frequency.setValueAtTime(freq,t);
+      if(endFreq!==freq) o.frequency.exponentialRampToValueAtTime(Math.max(25,endFreq),t+dur);
+      g.gain.setValueAtTime(0.001,t);
+      g.gain.linearRampToValueAtTime(vol,t+0.01);
+      g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+      o.connect(g);g.connect(this.ctx.destination);
+      o.start(t);o.stop(t+dur+0.02);
+    }catch(e){}
+  },
+  noise(dur,vol=0.08,freq=900){
+    if(this.muted||!this.ctx) return;
+    try{
+      const t=this.ctx.currentTime;
+      const len=Math.max(1,Math.floor(this.ctx.sampleRate*dur));
+      const buf=this.ctx.createBuffer(1,len,this.ctx.sampleRate);
+      const data=buf.getChannelData(0);
+      for(let i=0;i<len;i++) data[i]=(Math.random()*2-1)*(1-i/len);
+      const src=this.ctx.createBufferSource();src.buffer=buf;
+      const f=this.ctx.createBiquadFilter();f.type="bandpass";f.frequency.value=freq;
+      const g=this.ctx.createGain();g.gain.value=vol;
+      src.connect(f);f.connect(g);g.connect(this.ctx.destination);src.start(t);
+    }catch(e){}
+  },
+  hit(){this.noise(0.08,0.1,700);this.tone(170,75,0.09,"triangle",0.12);},
+  crit(){this.tone(520,1040,0.09,"square",0.08);this.noise(0.11,0.11,1400);},
+  magic(){this.tone(420,900,0.14,"sine",0.08);this.tone(260,520,0.18,"triangle",0.06,0.02);},
+  boom(){this.noise(0.24,0.15,240);this.tone(130,36,0.28,"sawtooth",0.12);},
+  poison(){this.tone(300,190,0.14,"sawtooth",0.05);this.tone(450,240,0.16,"sine",0.05,0.05);},
+  heal(){this.tone(440,554,0.12,"sine",0.08);this.tone(659,880,0.18,"sine",0.08,0.07);},
+  gold(){this.tone(980,1320,0.07,"sine",0.08);this.tone(1320,1760,0.11,"sine",0.06,0.05);},
+  rare(){this.tone(523,523,0.11,"triangle",0.09);this.tone(659,659,0.12,"triangle",0.09,0.07);this.tone(784,1046,0.22,"sine",0.1,0.14);},
+  levelup(){[523,659,784,1046].forEach((n,i)=>this.tone(n,n*1.02,0.16,"triangle",0.11,i*0.09));},
+  bossRoar(){this.tone(145,42,0.52,"sawtooth",0.15);this.noise(0.45,0.13,180);},
+  forgeOk(){this.tone(820,1240,0.16,"triangle",0.12);this.tone(1240,1640,0.22,"sine",0.09,0.06);},
+  forgeFail(){this.tone(210,95,0.26,"sawtooth",0.11);},
+  hurt(){this.tone(140,65,0.12,"square",0.08);},
+  tap(){this.tone(560,420,0.045,"sine",0.05);}
+};
+
+/* =========================================================
+   3. HELPERS & OBJECT POOLS (PERFORMANCE MOBILE)
+========================================================= */
+const $ = id => document.getElementById(id);
+const clamp = (v,a,b) => v<a?a:(v>b?b:v);
+const dist = (ax,ay,bx,by) => Math.hypot(bx-ax,by-ay);
+const rand = (a,b) => a+Math.random()*(b-a);
+const randInt = (a,b) => Math.floor(rand(a,b+1));
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function makePool(n,factory){const a=[];for(let i=0;i<n;i++){const o=factory();o.active=false;a.push(o);}return a;}
+const particlePool = makePool(220,()=>({x:0,y:0,vx:0,vy:0,life:0,maxLife:1,size:3,color:"#fff",char:""}));
+const projPool = makePool(80,()=>({x:0,y:0,vx:0,vy:0,life:0,dmg:0,color:"#fff",char:"•",friendly:true,radius:10,aoe:0,poison:false,pierce:false,hitIds:""}));
+const textPool = makePool(70,()=>({x:0,y:0,vy:-40,life:0,maxLife:1,text:"",color:"#fff",size:12,crit:false}));
+const ringPool = makePool(40,()=>({x:0,y:0,r:10,maxR:60,life:0,maxLife:.4,color:"#fff",lineW:3,fill:false}));
+const slashPool = makePool(20,()=>({x:0,y:0,ang:0,life:0,maxLife:.18,r:42,color:"#ffe082",spin:false}));
+
+function spawnParticle(x,y,vx,vy,color,life=0.45,size=3.5,char=""){
+  for(let i=0;i<particlePool.length;i++){
+    const p=particlePool[i];
+    if(!p.active){p.active=true;p.x=x;p.y=y;p.vx=vx;p.vy=vy;p.color=color;p.life=life;p.maxLife=life;p.size=size;p.char=char;return;}
+  }
+}
+function burstParticles(x,y,count,color,speed=90,life=0.42,char=""){
+  for(let i=0;i<count;i++){
+    const a=Math.random()*Math.PI*2,s=rand(speed*0.35,speed);
+    spawnParticle(x,y,Math.cos(a)*s,Math.sin(a)*s,color,rand(life*0.6,life),rand(2.5,5),char);
+  }
+}
+function spawnText(x,y,text,color="#fff",size=12,crit=false){
+  for(let i=0;i<textPool.length;i++){
+    const t=textPool[i];
+    if(!t.active){t.active=true;t.x=x+rand(-8,8);t.y=y;t.vy=crit?-54:-38;t.life=crit?0.95:0.75;t.maxLife=t.life;t.text=text;t.color=color;t.size=crit?size+4:size;t.crit=crit;return;}
+  }
+}
+function spawnRing(x,y,r,maxR,color,maxLife=0.35,lineW=3,fill=false){
+  for(let i=0;i<ringPool.length;i++){
+    const o=ringPool[i];
+    if(!o.active){o.active=true;o.x=x;o.y=y;o.r=r;o.maxR=maxR;o.color=color;o.life=maxLife;o.maxLife=maxLife;o.lineW=lineW;o.fill=fill;return;}
+  }
+}
+function spawnSlash(x,y,ang,r,color,spin=false){
+  for(let i=0;i<slashPool.length;i++){
+    const s=slashPool[i];
+    if(!s.active){s.active=true;s.x=x;s.y=y;s.ang=ang;s.r=r;s.color=color;s.spin=spin;s.life=spin?0.28:0.17;s.maxLife=s.life;return;}
+  }
+}
+function spawnProj(opts){
+  for(let i=0;i<projPool.length;i++){
+    const p=projPool[i];
+    if(!p.active){
+      p.active=true;p.x=opts.x;p.y=opts.y;p.vx=opts.vx;p.vy=opts.vy;
+      p.life=opts.life||1.1;p.dmg=opts.dmg||10;p.color=opts.color||"#fff";
+      p.char=opts.char||"•";p.friendly=!!opts.friendly;p.radius=opts.radius||11;
+      p.aoe=opts.aoe||0;p.poison=!!opts.poison;p.pierce=!!opts.pierce;p.hitIds="";
+      return;
+    }
+  }
+}
+
+/* =========================================================
+   4. ESTADO DO JOGO
+========================================================= */
+let started = false;
+let selectedClass = "warrior";
+let canvas, ctx, mapCanvas, mapCtx;
+let dpr=1, vw=360, vh=640, zoom=1;
+let camX=0, camY=0, shakeAmt=0, hitstop=0, worldTime=0;
+let autoLoot=true, activeInvTab="bag", selectedItemUid=null;
+let toastTimer=null, saveTimer=0, regenTimer=0, lastFrame=0;
+let logLines=[];
+let nextUid=100;
+
+let curZone = ZONES[0];
+let mapGrid = []; // 0 floor,1 path,2 grass,3 wall,4 water,5 bridge,6 pillar,7 hazard
+let portals = [];
+let npcs = [];
+let mobs = [];
+let drops = [];
+let telegraphs = [];
+let summon = null;
+let bossDefeatedThisVisit = false;
+let nearTarget = null; // portal or npc
+
+const input = {jx:0,jy:0,keys:{},joyId:null,joyOriginX:0,joyOriginY:0};
+
+let state = null; // persistent saveable player state
+
+function defaultState(clsId){
+  const c = CLASSES[clsId];
+  return {
+    cls:clsId,
+    lv:1,xp:0,xpMax:90,
+    gold:120,stones:2,
+    hpPot:5,mpPot:3,
+    attrPts:0,
+    attrs:{str:0,mag:0,vit:0,agi:0},
+    unlockedZones:["bicheon"],
+    bossesCleared:[],
+    pet:{lv:1,xp:0,xpMax:80,x:0,y:0,hp:100,maxHp:100,cd:0,lunge:0},
+    equip:{weapon:null,armor:null,helm:null,ring:null,amulet:null},
+    bag:[],
+    zoneId:"town",
+    px:16*TILE+16,py:14*TILE+16,
+    hp:c.hp,mp:c.mp,
+    autoLoot:true,
+    newInvDot:false
+  };
+}
+
+// Runtime transient player data
+const rt = {
+  ang:0,atkCd:0,skCd:[0,0,0],
+  ironShield:0,manaBarrier:0,taoSeal:0,
+  dashT:0,dashVx:0,dashVy:0,
+  hurtFlash:0,bob:0,hitByDash:new Set(),
+  stepDust:0,
+  attackHeld:false
+};
+
+function getPetStage(){
+  const lv = state.pet.lv;
+  let s = PET_STAGES[0];
+  for(const st of PET_STAGES) if(lv>=st.minLv) s=st;
+  return s;
+}
+
+function getItemBonus(it,key){
+  if(!it) return 0;
+  const base = it[key]||0;
+  return Math.round(base * (1 + (it.plus||0)*0.18));
+}
+
+function getDerivedStats(){
+  const c = CLASSES[state.cls];
+  const lv = state.lv - 1;
+  let atk = c.atk + lv*3.2 + state.attrs.str*2.8;
+  let mag = c.mag + lv*3.2 + state.attrs.mag*3.0;
+  let def = c.def + lv*1.7 + state.attrs.vit*1.2;
+  let maxHp = c.hp + lv*22 + state.attrs.vit*18 + (state.cls==="warrior"?30:0);
+  let maxMp = c.mp + lv*11 + state.attrs.mag*10;
+  let crit = (state.cls==="warrior"?0.22:0.09) + state.attrs.agi*0.008;
+  let spd = c.spd + state.attrs.agi*3.2;
+
+  for(const sl of SLOTS){
+    const it = state.equip[sl.id];
+    if(!it) continue;
+    atk += getItemBonus(it,"atk");
+    mag += getItemBonus(it,"mag");
+    def += getItemBonus(it,"def");
+    maxHp += getItemBonus(it,"hp");
+    maxMp += getItemBonus(it,"mp");
+    crit += (it.crit||0);
+  }
+  if(state.cls==="warrior") maxHp = Math.round(maxHp*1.2);
+  return {
+    atk:Math.round(atk),mag:Math.round(mag),def:Math.round(def),
+    maxHp:Math.round(maxHp),maxMp:Math.round(maxMp),
+    crit:clamp(crit,0.05,0.65),spd:clamp(spd,120,235),range:c.range,atkCd:Math.max(0.24,c.atkCd - state.attrs.agi*0.008)
+  };
+}
+
+function generateItem(level,forcedRarity=null,forcedSlot=null){
+  let rId = 0;
+  if(forcedRarity!==null){
+    rId = forcedRarity;
+  }else{
+    const roll = Math.random()*100;
+    if(roll<1.2 + level*0.18) rId=4;
+    else if(roll<6.5 + level*0.45) rId=3;
+    else if(roll<19 + level*0.8) rId=2;
+    else if(roll<48) rId=1;
+    else rId=0;
+  }
+  const rar = RARITIES[clamp(rId,0,4)];
+  const slot = forcedSlot ? SLOTS.find(s=>s.id===forcedSlot) : SLOTS[randInt(0,SLOTS.length-1)];
+  const names = ITEM_NAMES[slot.id];
+  const nm = names[Math.min(names.length-1, randInt(0,Math.min(names.length-1, Math.floor(level/3)+2)))];
+  const scale = (1 + level*0.19) * rar.mult;
+
+  const item = {
+    uid:"i"+(++nextUid),
+    name:nm,slot:slot.id,icon:slot.icon,rarity:rar.id,plus:0,
+    atk:0,mag:0,def:0,hp:0,mp:0,crit:0,
+    sell:Math.round((rar.price + level*14)*rand(0.9,1.15))
+  };
+  if(slot.id==="weapon"){
+    item.atk = Math.round(rand(7,12)*scale);
+    item.mag = Math.round(rand(5,10)*scale);
+    if(rar.id>=2) item.crit = +(rand(0.02,0.06)).toFixed(2);
+  }else if(slot.id==="armor"){
+    item.def = Math.round(rand(5,9)*scale);
+    item.hp = Math.round(rand(20,38)*scale);
+  }else if(slot.id==="helm"){
+    item.def = Math.round(rand(3,6)*scale);
+    item.hp = Math.round(rand(12,24)*scale);
+    item.mp = Math.round(rand(6,14)*scale);
+  }else if(slot.id==="ring"){
+    item.atk = Math.round(rand(3,6)*scale);
+    item.mag = Math.round(rand(3,6)*scale);
+    item.crit = +(0.015 + rar.id*0.012).toFixed(3);
+  }else{
+    item.hp = Math.round(rand(14,26)*scale);
+    item.mp = Math.round(rand(12,22)*scale);
+    item.def = Math.round(rand(2,4)*scale);
+  }
+  return item;
+}
+
+/* =========================================================
+   5. LOG, TOAST & SAVE
+========================================================= */
+function addLog(msg,color="#e6dcc8"){
+  logLines.push({msg,color});
+  if(logLines.length>3) logLines.shift();
+  const el = $("combat-log");
+  el.innerHTML = logLines.map(l=>`<div class="log-line" style="color:${l.color}">${esc(l.msg)}</div>`).join("");
+}
+function showToast(msg){
+  const el = $("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.classList.remove("show"),2200);
+}
+function saveGame(){
+  if(!state) return;
+  try{
+    localStorage.setItem(SAVE_KEY,JSON.stringify({state,nextUid}));
+  }catch(e){}
+}
+function loadGame(){
+  try{
+    const raw = localStorage.getItem(SAVE_KEY);
+    if(!raw) return null;
+    const parsed = JSON.parse(raw);
+    if(!parsed || !parsed.state || !CLASSES[parsed.state.cls]) return null;
+    nextUid = Math.max(100,parsed.nextUid||100);
+    return parsed.state;
+  }catch(e){return null;}
+}
+
+/* =========================================================
+   6. GERAÇÃO DE MAPAS & OFFSCREEN CACHING
+========================================================= */
+function buildMap(zone){
+  mapGrid = Array.from({length:MAP_H},()=>new Uint8Array(MAP_W));
+  portals = []; npcs = []; mobs = []; drops = []; telegraphs = []; summon = null;
+  bossDefeatedThisVisit = false;
+
+  const fill = (x0,y0,x1,y1,t)=>{
+    for(let y=Math.max(0,y0);y<=Math.min(MAP_H-1,y1);y++)
+      for(let x=Math.max(0,x0);x<=Math.min(MAP_W-1,x1);x++)
+        mapGrid[y][x]=t;
+  };
+  const borderWall = ()=>{
+    fill(0,0,MAP_W-1,0,3);fill(0,MAP_H-1,MAP_W-1,MAP_H-1,3);
+    fill(0,0,0,MAP_H-1,3);fill(MAP_W-1,0,MAP_W-1,MAP_H-1,3);
+  };
+
+  if(zone.id==="town"){
+    fill(0,0,MAP_W-1,MAP_H-1,2); // grass outer
+    fill(2,2,MAP_W-3,MAP_H-3,0); // town stone floor
+    fill(5,10,MAP_W-6,13,1);     // main boulevard
+    fill(14,3,17,MAP_H-4,1);     // north-south axis
+    // River south decorative with bridge
+    fill(2,18,MAP_W-3,19,4);
+    fill(14,18,17,19,5);
+    // Decorative pillars
+    [[6,6],[25,6],[6,16],[25,16],[12,10],[19,10]].forEach(([x,y])=>mapGrid[y][x]=6);
+    // Fountain center
+    fill(15,11,16,12,4);
+    borderWall();
+
+    // NPCs in Vila de Sabuk
+    npcs = [
+      {id:"shop",name:"Loja",sub:"Poções & Itens",glyph:"$",bg:"#7b5e00",fg:"#ffd54f",x:10.5*TILE,y:9.5*TILE},
+      {id:"forge",name:"Ferreiro",sub:"Forja +1..+10",glyph:"T",bg:"#6a2815",fg:"#ffab40",x:21.5*TILE,y:9.5*TILE},
+      {id:"healer",name:"Curandeiro",sub:"Cura Grátis",glyph:"+",bg:"#1b5e20",fg:"#b9f6ca",x:10.5*TILE,y:15.5*TILE},
+      {id:"classmaster",name:"Mestre",sub:"Trocar Classe",glyph:"M",bg:"#4a148c",fg:"#ea80fc",x:21.5*TILE,y:15.5*TILE}
+    ];
+    // 4 Portals at north edge
+    const pxPositions = [6.5,12.5,19.5,25.5];
+    ["bicheon","bug","snake","temple"].forEach((zid,i)=>{
+      const zObj = ZONES.find(z=>z.id===zid);
+      portals.push({
+        target:zid,label:zObj.name.split(" ")[0],full:zObj.name,
+        x:pxPositions[i]*TILE,y:3.6*TILE,
+        color:["#66bb6a","#c6ff00","#4de8d0","#ff5252"][i]
+      });
+    });
+    state.px = 16*TILE; state.py = 14.5*TILE;
+  } else {
+    fill(0,0,MAP_W-1,MAP_H-1,0);
+    // Random themed patches
+    for(let i=0;i<30;i++){
+      const rx=randInt(2,MAP_W-5),ry=randInt(2,MAP_H-5);
+      fill(rx,ry,rx+randInt(1,3),ry+randInt(1,2),i%3===0?1:2);
+    }
+    // River/lava/acid band crossing horizontally with two bridges
+    const wy = zone.id==="plains"?12:(zone.id==="cave"?10:(zone.id==="snake"?13:11));
+    fill(2,wy,MAP_W-3,wy+1,zone.id==="plains"?4:7);
+    fill(8,wy,10,wy+1,5);
+    fill(21,wy,23,wy+1,5);
+    // Arena path north for boss
+    fill(11,3,20,7,1);
+    [[5,6],[26,6],[5,18],[26,18],[12,7],[19,7]].forEach(([x,y])=>{
+      if(mapGrid[y][x]!==4&&mapGrid[y][x]!==7) mapGrid[y][x]=6;
+    });
+    // Vertical wall outcrops
+    fill(14,wy-1,14,wy-1,6);
+    borderWall();
+
+    // Return portal south
+    portals.push({
+      target:"town",label:"Vila",full:"Voltar à Vila de Sabuk",
+      x:16*TILE,y:(MAP_H-2.7)*TILE,color:"#ffd54f"
+    });
+    // Next zone portal appears after boss kill (or immediately if already cleared)
+    if(zone.boss && zone.boss.unlocks && state.unlockedZones.includes(zone.boss.unlocks)){
+      const nz = ZONES.find(z=>z.id===zone.boss.unlocks);
+      portals.push({
+        target:nz.id,label:nz.name.split(" ")[0],full:nz.name,
+        x:27.5*TILE,y:4.2*TILE,color:"#4de8d0"
+      });
+    }
+    state.px = 16*TILE; state.py = (MAP_H-4.5)*TILE;
+
+    // Spawn 11 regular mobs
+    for(let i=0;i<11;i++) spawnMobInZone(zone);
+    // Spawn boss north
+    if(zone.boss) spawnBoss(zone.boss);
+  }
+
+  state.pet.x = state.px - 28;
+  state.pet.y = state.py + 12;
+  renderMapToCache(zone);
+}
+
+function isWalkable(x,y){
+  const tx = Math.floor(x/TILE), ty = Math.floor(y/TILE);
+  if(tx<0||ty<0||tx>=MAP_W||ty>=MAP_H) return false;
+  const t = mapGrid[ty][tx];
+  return t!==3 && t!==4 && t!==6 && t!==7;
+}
+
+function findSpawnPos(minY=3,maxY=MAP_H-6){
+  for(let tries=0;tries<40;tries++){
+    const tx=randInt(2,MAP_W-3), ty=randInt(minY,maxY);
+    const x=tx*TILE+16, y=ty*TILE+16;
+    if(isWalkable(x,y) && dist(x,y,state.px,state.py)>140) return {x,y};
+  }
+  return {x:16*TILE,y:8*TILE};
+}
+
+function spawnMobInZone(zone){
+  if(!zone.mobs.length) return;
+  const tpl = zone.mobs[randInt(0,zone.mobs.length-1)];
+  const pos = findSpawnPos(4,MAP_H-5);
+  mobs.push({
+    id:"m"+(++nextUid),isBoss:false,name:tpl.name,glyph:tpl.glyph,
+    bg:tpl.bg,fg:tpl.fg,x:pos.x,y:pos.y,homeX:pos.x,homeY:pos.y,
+    hp:tpl.hp,maxHp:tpl.hp,atk:tpl.atk,def:tpl.def,spd:tpl.spd,
+    xp:tpl.xp,gold:tpl.gold,range:tpl.range,ranged:!!tpl.ranged,poisonAtk:!!tpl.poison,
+    atkCd:rand(0.4,1.2),stun:0,poisonT:0,poisonDmg:0,hitFlash:0,bobOff:Math.random()*6.28,
+    radius:13
+  });
+}
+
+function spawnBoss(b){
+  mobs.push({
+    id:"boss_"+b.name,isBoss:true,tpl:b,name:b.name,glyph:b.glyph,
+    bg:b.bg,fg:b.fg,x:16*TILE,y:5.2*TILE,homeX:16*TILE,homeY:5.2*TILE,
+    hp:b.hp,maxHp:b.hp,atk:b.atk,def:b.def,spd:b.spd,
+    xp:b.xp,gold:b.gold,range:b.range,lv:b.lv,
+    atkCd:1.2,specCd:3.2,phase:1,summonedP2:false,
+    dashT:0,dashVx:0,dashVy:0,
+    stun:0,poisonT:0,poisonDmg:0,hitFlash:0,bobOff:0,radius:21
+  });
+  SFX.bossRoar();
+  addLog(`⚠ ${b.name} domina esta área!`, "#ff8a80");
+}
+
+function renderMapToCache(zone){
+  if(!mapCanvas){
+    mapCanvas = document.createElement("canvas");
+    mapCanvas.width = MAP_W*TILE;
+    mapCanvas.height = MAP_H*TILE;
+    mapCtx = mapCanvas.getContext("2d");
+  }
+  const c = mapCtx;
+  const pal = THEME_PAL[zone.theme];
+  const mapNames = ["floor","path","grass","wall","water","bridge","pillar","hazard"];
+  c.textAlign = "center";
+  c.textBaseline = "middle";
+  c.font = `bold ${Math.floor(TILE*0.62)}px "Courier New",monospace`;
+
+  for(let y=0;y<MAP_H;y++){
+    for(let x=0;x<MAP_W;x++){
+      const t = mapGrid[y][x];
+      const cell = pal[mapNames[t]] || pal.floor;
+      const px = x*TILE, py = y*TILE;
+
+      // Colored cell background (hybrid pixel-art block!)
+      c.fillStyle = cell.bg;
+      c.fillRect(px,py,TILE,TILE);
+
+      // Pixel-art subtle block bevel/depth
+      if(t===3 || t===6){
+        c.fillStyle = "rgba(255,255,255,0.09)";
+        c.fillRect(px,py,TILE,4);
+        c.fillRect(px,py,3,TILE);
+        c.fillStyle = "rgba(0,0,0,0.38)";
+        c.fillRect(px,py+TILE-5,TILE,5);
+        c.fillRect(px+TILE-3,py,3,TILE);
+      } else if(t===5){
+        c.fillStyle = "rgba(0,0,0,0.22)";
+        for(let s=0;s<TILE;s+=8) c.fillRect(px+s,py,1,TILE);
+      } else {
+        // faint grid cell seam
+        c.fillStyle = "rgba(0,0,0,0.12)";
+        c.fillRect(px,py+TILE-1,TILE,1);
+        c.fillRect(px+TILE-1,py,1,TILE);
+      }
+
+      // Deterministic subtle noise dot
+      const h = (x*73856093 ^ y*19349663) & 15;
+      if(h<4 && t!==4 && t!==7){
+        c.fillStyle = h<2 ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.10)";
+        c.fillRect(px+(h*7)%24+2,py+(h*5)%22+2,3,3);
+      }
+
+      // ASCII / Box-drawing glyph inside colored cell
+      let ch = cell.ch;
+      if(t===3 && (y===0||y===MAP_H-1||x===0||x===MAP_W-1)){
+        if(x===0&&y===0) ch="╔";
+        else if(x===MAP_W-1&&y===0) ch="╗";
+        else if(x===0&&y===MAP_H-1) ch="╚";
+        else if(x===MAP_W-1&&y===MAP_H-1) ch="╝";
+        else if(y===0||y===MAP_H-1) ch="═";
+        else ch="║";
+      }
+      c.fillStyle = cell.fg;
+      c.globalAlpha = (t===0||t===2||t===1) ? 0.58 : 0.92;
+      c.fillText(ch,px+TILE/2,py+TILE/2+1);
+      c.globalAlpha = 1;
+    }
+  }
+
+  // Painted welcome carpet in town
+  if(zone.id==="town"){
+    c.fillStyle="rgba(180,35,45,0.28)";
+    c.fillRect(14*TILE,3*TILE,4*TILE,7*TILE);
+  }
+}
+
+function enterZone(zoneId){
+  const z = ZONES.find(o=>o.id===zoneId);
+  if(!z) return;
+  if(!z.safe && !state.unlockedZones.includes(z.id)){
+    showToast(`🔒 Derrote o boss anterior para liberar ${z.name}!`);
+    return;
+  }
+  curZone = z;
+  state.zoneId = z.id;
+  buildMap(z);
+  $("hud-zone").textContent = z.name;
+  addLog(`▸ Entrou em ${z.name}`, "#ffd54f");
+  showToast(z.safe ? "🛡 Vila de Sabuk — Zona Segura" : `⚔ ${z.name}`);
+  saveGame();
+}
+
+/* =========================================================
+   7. COMBATE, SKILLS, PET & BOSS TELEGRAPHS
+========================================================= */
+function findNearestMob(maxDist=999,x=state.px,y=state.py){
+  let best=null, bd=maxDist;
+  for(const m of mobs){
+    const d=dist(x,y,m.x,m.y);
+    if(d<bd){bd=d;best=m;}
+  }
+  return best;
+}
+
+function gainXp(amount){
+  state.xp += amount;
+  while(state.xp >= state.xpMax){
+    state.xp -= state.xpMax;
+    state.lv++;
+    state.xpMax = Math.round(state.xpMax*1.32 + 30);
+    state.attrPts += 3;
+    const st = getDerivedStats();
+    state.hp = st.maxHp; state.mp = st.maxMp;
+    SFX.levelup();
+    spawnRing(state.px,state.py,10,85,"#ffd54f",0.6,5);
+    burstParticles(state.px,state.py,24,"#ffe082",130,0.7,"✦");
+    spawnText(state.px,state.py-28,`LEVEL ${state.lv}!`,"#ffd54f",15,true);
+    addLog(`★ Subiu para o Nível ${state.lv}! (+3 pontos)`, "#ffd54f");
+    showToast(`★ Nível ${state.lv}! +3 pontos de atributo`);
+    state.newInvDot = true;
+  }
+  // Pet earns XP together!
+  state.pet.xp += Math.round(amount*0.75);
+  const oldStage = getPetStage().name;
+  while(state.pet.xp >= state.pet.xpMax){
+    state.pet.xp -= state.pet.xpMax;
+    state.pet.lv++;
+    state.pet.xpMax = Math.round(state.pet.xpMax*1.34 + 24);
+    const ns = getPetStage();
+    if(ns.name !== oldStage){
+      SFX.levelup();
+      burstParticles(state.pet.x,state.pet.y,26,ns.fg,140,0.75,"★");
+      spawnText(state.pet.x,state.pet.y-24,`EVOLUIU: ${ns.name}!`,"#ffea00",13,true);
+      addLog(`🐾 Pet evoluiu para ${ns.name}!`, "#b9f6ca");
+      showToast(`🐾 Pet evoluiu para ${ns.name}!`);
+    } else {
+      spawnText(state.pet.x,state.pet.y-18,`Pet Nv.${state.pet.lv}`,"#a5d6a7",11);
+    }
+  }
+}
+
+function damageMob(mob,rawDmg,isCrit=false,isPoison=false,knock=0){
+  if(!mob || mob.hp<=0) return;
+  const dmg = Math.max(1, Math.round(rawDmg - mob.def*0.45));
+  mob.hp -= dmg;
+  mob.hitFlash = 0.14;
+  if(knock>0 && !mob.isBoss){
+    const a = Math.atan2(mob.y-state.py,mob.x-state.px);
+    const nx = mob.x+Math.cos(a)*knock, ny = mob.y+Math.sin(a)*knock;
+    if(isWalkable(nx,ny)){mob.x=nx;mob.y=ny;}
+  }
+  if(isPoison){
+    spawnText(mob.x,mob.y-16,`-${dmg}`,"#69f0ae",11);
+  } else {
+    spawnText(mob.x,mob.y-18,isCrit?`${dmg}!`:`${dmg}`,isCrit?"#ffca28":"#ffffff",isCrit?14:12,isCrit);
+    burstParticles(mob.x,mob.y,isCrit?9:4,isCrit?"#ffca28":"#ff8a80",isCrit?110:70,0.3);
+    if(isCrit){hitstop=0.042;shakeAmt=Math.max(shakeAmt,5.5);SFX.crit();}
+    else{shakeAmt=Math.max(shakeAmt,2.2);SFX.hit();}
+  }
+
+  if(mob.hp<=0){
+    onMobKilled(mob);
+  }
+}
+
+function onMobKilled(mob){
+  const idx = mobs.indexOf(mob);
+  if(idx>=0) mobs.splice(idx,1);
+  gainXp(mob.xp);
+  burstParticles(mob.x,mob.y,mob.isBoss?38:12,mob.isBoss?"#ffca28":mob.fg,mob.isBoss?180:95,mob.isBoss?0.85:0.45);
+  spawnRing(mob.x,mob.y,8,mob.isBoss?95:34,mob.isBoss?"#ff5252":mob.fg,0.45,mob.isBoss?5:2.5);
+
+  // Drop Gold
+  drops.push({kind:"gold",amount:randInt(Math.round(mob.gold*0.8),Math.round(mob.gold*1.3)),x:mob.x+rand(-12,12),y:mob.y+rand(-12,12),life:45,color:"#ffd54f",glyph:"$"});
+
+  // Drop Potions / Forge Stone
+  if(Math.random()<(mob.isBoss?1:0.22)){
+    drops.push({kind:"hpPot",amount:mob.isBoss?3:1,x:mob.x+rand(-18,18),y:mob.y+rand(-14,14),life:45,color:"#ff6f60",glyph:"!"});
+  }
+  if(Math.random()<(mob.isBoss?1:0.16)){
+    drops.push({kind:"mpPot",amount:mob.isBoss?2:1,x:mob.x+rand(-18,18),y:mob.y+rand(-14,14),life:45,color:"#64b5f6",glyph:"!"});
+  }
+  if(Math.random()<(mob.isBoss?1:0.10)){
+    drops.push({kind:"stone",amount:mob.isBoss?3:1,x:mob.x+rand(-18,18),y:mob.y+rand(-14,14),life:45,color:"#4de8d0",glyph:"*"});
+  }
+
+  // Drop Equipment
+  const lvRef = mob.isBoss ? mob.lv : Math.max(1,state.lv);
+  if(mob.isBoss){
+    const guaranteed = curZone.id==="temple" ? 4 : Math.min(3, Math.max(1, ZONES.indexOf(curZone)));
+    const it1 = generateItem(lvRef+1, guaranteed);
+    const it2 = generateItem(lvRef+1, Math.min(4, Math.max(1, guaranteed-1)));
+    [it1,it2].forEach((it,i)=>{
+      drops.push({kind:"item",item:it,x:mob.x+(i===0?-22:22),y:mob.y+10,life:70,color:RARITIES[it.rarity].color,glyph:it.icon});
+    });
+    SFX.rare();
+    hitstop = 0.08; shakeAmt = 11;
+    addLog(`★ BOSS ${mob.name} derrotado!`, "#ffd54f");
+    showToast(`🏆 ${mob.name} derrotado! Loot raro dropado!`);
+    bossDefeatedThisVisit = true;
+
+    if(!state.bossesCleared.includes(curZone.id)) state.bossesCleared.push(curZone.id);
+    if(mob.tpl && mob.tpl.unlocks && !state.unlockedZones.includes(mob.tpl.unlocks)){
+      state.unlockedZones.push(mob.tpl.unlocks);
+      const nz = ZONES.find(z=>z.id===mob.tpl.unlocks);
+      portals.push({target:nz.id,label:nz.name.split(" ")[0],full:nz.name,x:27.5*TILE,y:4.2*TILE,color:"#4de8d0"});
+      addLog(`◈ Portal liberado: ${nz.name}!`, "#4de8d0");
+      showToast(`◈ Novo portal aberto: ${nz.name}!`);
+    } else if(curZone.id==="temple"){
+      showToast("👑 PARABÉNS! Você derrotou o Dragão Negro!");
+    }
+    saveGame();
+  } else {
+    if(Math.random()<0.20){
+      const it = generateItem(lvRef);
+      drops.push({kind:"item",item:it,x:mob.x+rand(-14,14),y:mob.y+rand(-10,10),life:55,color:RARITIES[it.rarity].color,glyph:it.icon});
+      if(it.rarity>=2){SFX.rare();addLog(`✦ Dropou: ${it.name} (${RARITIES[it.rarity].name})`,RARITIES[it.rarity].color);}
+    }
+    // Respawn mob in zone after short time
+    setTimeout(()=>{if(curZone && !curZone.safe && mobs.filter(m=>!m.isBoss).length<11) spawnMobInZone(curZone);},4500);
+  }
+}
+
+function hurtPlayer(rawDmg,applyPoison=false){
+  if(curZone.safe || state.hp<=0) return;
+  const st = getDerivedStats();
+  let dmg = Math.max(2, rawDmg - st.def*0.55);
+  if(rt.ironShield>0) dmg *= 0.45;
+  if(rt.taoSeal>0) dmg *= 0.65;
+  if(rt.manaBarrier>0 && state.mp>2){
+    const abs = Math.min(state.mp*2.2, dmg*0.65);
+    state.mp = Math.max(0, state.mp - abs/2.2);
+    dmg -= abs;
+    spawnRing(state.px,state.py,14,32,"#64b5f6",0.18,2.5);
+  }
+  dmg = Math.max(1, Math.round(dmg));
+  state.hp = Math.max(0, state.hp - dmg);
+  rt.hurtFlash = 0.22;
+  shakeAmt = Math.max(shakeAmt,4.5);
+  SFX.hurt();
+  spawnText(state.px,state.py-22,`-${dmg}`,"#ff5252",12);
+  if(applyPoison && Math.random()<0.45){
+    spawnText(state.px,state.py-34,"Envenenado!","#76ff03",10);
+  }
+  if(state.hp<=0){
+    addLog("☠ Você caiu! Revivendo na Vila de Sabuk...", "#ff5252");
+    showToast("☠ Derrotado! Retornando à Vila...");
+    const goldLoss = Math.floor(state.gold*0.08);
+    state.gold = Math.max(0,state.gold-goldLoss);
+    setTimeout(()=>{
+      const ns = getDerivedStats();
+      state.hp = ns.maxHp; state.mp = ns.maxMp;
+      enterZone("town");
+    },900);
+  }
+}
+
+function performBasicAttack(){
+  if(rt.atkCd>0 || state.hp<=0) return;
+  const st = getDerivedStats();
+  rt.atkCd = st.atkCd;
+
+  const target = findNearestMob(st.range + 45);
+  if(target) rt.ang = Math.atan2(target.y-state.py, target.x-state.px);
+  const isCrit = Math.random() < st.crit;
+
+  if(state.cls==="warrior"){
+    spawnSlash(state.px,state.py,rt.ang,48,isCrit?"#ffca28":"#ffe0b2",false);
+    let hitAny=false;
+    for(const m of mobs.slice()){
+      const d = dist(state.px,state.py,m.x,m.y);
+      if(d<=56+m.radius){
+        let da = Math.atan2(m.y-state.py,m.x-state.px)-rt.ang;
+        while(da>Math.PI) da-=Math.PI*2; while(da<-Math.PI) da+=Math.PI*2;
+        if(Math.abs(da)<1.25 || d<36){
+          damageMob(m,st.atk*(isCrit?1.85:1.05),isCrit,false,10);
+          hitAny=true;
+        }
+      }
+    }
+    if(!hitAny) SFX.noise(0.06,0.06,1200);
+  } else if(state.cls==="mage"){
+    SFX.magic();
+    const spd=340;
+    spawnProj({
+      x:state.px+Math.cos(rt.ang)*14,y:state.py+Math.sin(rt.ang)*14,
+      vx:Math.cos(rt.ang)*spd,vy:Math.sin(rt.ang)*spd,
+      life:0.85,dmg:st.mag*(isCrit?1.75:1.0),color:"#64b5f6",char:"✦",friendly:true,radius:11
+    });
+  } else {
+    SFX.magic();
+    const spd=310;
+    spawnProj({
+      x:state.px+Math.cos(rt.ang)*14,y:state.py+Math.sin(rt.ang)*14,
+      vx:Math.cos(rt.ang)*spd,vy:Math.sin(rt.ang)*spd,
+      life:0.75,dmg:(st.atk*0.45+st.mag*0.72)*(isCrit?1.7:1.0),color:"#69f0ae",char:"❖",friendly:true,radius:11
+    });
+  }
+}
+
+function useSkill(idx){
+  if(state.hp<=0) return;
+  const c = CLASSES[state.cls];
+  const sk = c.skills[idx];
+  if(rt.skCd[idx]>0) return;
+  if(state.mp < sk.mp){
+    showToast("MP insuficiente!");
+    return;
+  }
+  state.mp -= sk.mp;
+  rt.skCd[idx] = sk.cd;
+  const st = getDerivedStats();
+  const target = findNearestMob(240);
+  if(target) rt.ang = Math.atan2(target.y-state.py, target.x-state.px);
+
+  if(state.cls==="warrior"){
+    if(idx===0){ // Corte Giratório
+      spawnSlash(state.px,state.py,0,76,"#ffca28",true);
+      spawnRing(state.px,state.py,14,82,"#ff9800",0.32,4);
+      SFX.boom();
+      for(const m of mobs.slice()){
+        if(dist(state.px,state.py,m.x,m.y)<=82+m.radius){
+          const cr = Math.random()<st.crit+0.1;
+          damageMob(m,st.atk*(cr?2.6:1.95),cr,false,16);
+        }
+      }
+      addLog("🌀 Corte Giratório!", "#ffd54f");
+    } else if(idx===1){ // Investida com Stun
+      rt.dashT = 0.22;
+      rt.dashVx = Math.cos(rt.ang)*460;
+      rt.dashVy = Math.sin(rt.ang)*460;
+      rt.hitByDash.clear();
+      SFX.noise(0.18,0.12,900);
+      spawnRing(state.px,state.py,10,48,"#ffe082",0.25,3);
+      addLog("⚡ Investida!", "#ffe082");
+    } else { // Escudo de Ferro
+      rt.ironShield = 6.0;
+      SFX.heal();
+      spawnRing(state.px,state.py,10,56,"#ffd54f",0.45,4);
+      spawnText(state.px,state.py-24,"ESCUDO DE FERRO!","#ffd54f",12);
+      addLog("🛡 Escudo de Ferro (-55% dano)", "#ffd54f");
+    }
+  } else if(state.cls==="mage"){
+    if(idx===0){ // Bola de Fogo
+      SFX.magic();
+      spawnProj({
+        x:state.px+Math.cos(rt.ang)*14,y:state.py+Math.sin(rt.ang)*14,
+        vx:Math.cos(rt.ang)*300,vy:Math.sin(rt.ang)*300,
+        life:0.95,dmg:st.mag*2.35,color:"#ff7043",char:"●",friendly:true,radius:14,aoe:68
+      });
+      addLog("🔥 Bola de Fogo!", "#ff8a65");
+    } else if(idx===1){ // Nova Arcana
+      SFX.boom();
+      spawnRing(state.px,state.py,14,116,"#40c4ff",0.4,5,true);
+      burstParticles(state.px,state.py,18,"#80d8ff",150,0.45,"*");
+      shakeAmt = Math.max(shakeAmt,6);
+      for(const m of mobs.slice()){
+        if(dist(state.px,state.py,m.x,m.y)<=116+m.radius){
+          damageMob(m,st.mag*2.1,Math.random()<st.crit,false,46);
+        }
+      }
+      addLog("❄ Nova Arcana!", "#80d8ff");
+    } else { // Barreira de Mana
+      rt.manaBarrier = 8.0;
+      SFX.heal();
+      spawnRing(state.px,state.py,10,58,"#42a5f5",0.45,4);
+      spawnText(state.px,state.py-24,"BARREIRA DE MANA!","#64b5f6",12);
+      addLog("💠 Barreira de Mana (8s)", "#64b5f6");
+    }
+  } else {
+    if(idx===0){ // Veneno Contínuo
+      SFX.poison();
+      const tx = target ? target.x : state.px+Math.cos(rt.ang)*100;
+      const ty = target ? target.y : state.py+Math.sin(rt.ang)*100;
+      spawnRing(tx,ty,12,86,"#76ff03",0.5,4,true);
+      burstParticles(tx,ty,18,"#69f0ae",85,0.6,"~");
+      for(const m of mobs.slice()){
+        if(dist(tx,ty,m.x,m.y)<=88+m.radius){
+          m.poisonT = 6.0;
+          m.poisonDmg = Math.max(6, Math.round(st.mag*0.58));
+          damageMob(m,st.mag*1.15,false,true,0);
+        }
+      }
+      addLog("☠ Veneno Contínuo aplicado!", "#69f0ae");
+    } else if(idx===1){ // Cura Sagrada
+      SFX.heal();
+      const healAmt = Math.round(st.maxHp*0.36 + st.mag*2.2);
+      state.hp = Math.min(st.maxHp, state.hp + healAmt);
+      spawnRing(state.px,state.py,10,96,"#69f0ae",0.5,4);
+      burstParticles(state.px,state.py,16,"#b9f6ca",90,0.6,"+");
+      spawnText(state.px,state.py-24,`+${healAmt}`,"#69f0ae",13,true);
+      if(summon) summon.hp = Math.min(summon.maxHp, summon.hp+healAmt);
+      addLog(`✚ Curado +${healAmt} HP`, "#69f0ae");
+    } else { // Selo + Esqueleto Guardião
+      rt.taoSeal = 8.0;
+      SFX.rare();
+      spawnRing(state.px,state.py,12,72,"#b9f6ca",0.45,4);
+      summon = {
+        name:"Esqueleto Guardião",glyph:"K",bg:"#263238",fg:"#80cbc4",
+        x:state.px+26,y:state.py,life:20,maxLife:20,
+        hp:st.maxHp*0.9,maxHp:st.maxHp*0.9,atk:st.mag*1.25+st.atk*0.5,cd:0.3
+      };
+      burstParticles(summon.x,summon.y,14,"#80cbc4",90,0.5,"†");
+      spawnText(summon.x,summon.y-20,"GUARDIÃO!","#80cbc4",12);
+      addLog("💀 Selo de Proteção + Guardião invocado!", "#80cbc4");
+    }
+  }
+}
+
+function useHpPot(){
+  if(state.hpPot<=0){showToast("Sem poções de HP!");return;}
+  const st=getDerivedStats();
+  if(state.hp>=st.maxHp){showToast("HP já está cheio!");return;}
+  state.hpPot--;
+  const heal = Math.round(st.maxHp*0.48 + 30);
+  state.hp = Math.min(st.maxHp,state.hp+heal);
+  SFX.heal();
+  burstParticles(state.px,state.py,8,"#ff6f60",65,0.45,"+");
+  spawnText(state.px,state.py-22,`+${heal} HP`,"#ff8a80",12);
+}
+
+function useMpPot(){
+  if(state.mpPot<=0){showToast("Sem poções de MP!");return;}
+  const st=getDerivedStats();
+  if(state.mp>=st.maxMp){showToast("MP já está cheio!");return;}
+  state.mpPot--;
+  const rec = Math.round(st.maxMp*0.55 + 25);
+  state.mp = Math.min(st.maxMp,state.mp+rec);
+  SFX.magic();
+  burstParticles(state.px,state.py,8,"#64b5f6",65,0.45,"*");
+  spawnText(state.px,state.py-22,`+${rec} MP`,"#90caf9",12);
+}
+
+function pickupDrop(d,idx){
+  drops.splice(idx,1);
+  if(d.kind==="gold"){
+    state.gold += d.amount;
+    SFX.gold();
+    spawnText(d.x,d.y-10,`+${d.amount}g`,"#ffd54f",10);
+  } else if(d.kind==="hpPot"){
+    state.hpPot += d.amount;
+    SFX.gold();
+    spawnText(d.x,d.y-10,`+${d.amount} Poção HP`,"#ff8a80",10);
+  } else if(d.kind==="mpPot"){
+    state.mpPot += d.amount;
+    SFX.gold();
+    spawnText(d.x,d.y-10,`+${d.amount} Poção MP`,"#90caf9",10);
+  } else if(d.kind==="stone"){
+    state.stones += d.amount;
+    SFX.rare();
+    spawnText(d.x,d.y-10,`+${d.amount} Pedra Forja`,"#4de8d0",11);
+    addLog(`💎 Pegou ${d.amount}x Pedra de Forja`, "#4de8d0");
+  } else if(d.kind==="item"){
+    if(state.bag.length>=28){
+      state.gold += d.item.sell;
+      addLog(`Bolsa cheia: vendeu ${d.item.name} (+${d.item.sell}g)`, "#ffb74d");
+    } else {
+      state.bag.push(d.item);
+      state.newInvDot = true;
+      const r=RARITIES[d.item.rarity];
+      SFX[d.item.rarity>=2?"rare":"gold"]();
+      spawnText(d.x,d.y-14,d.item.name,r.color,10);
+      addLog(`+ ${d.item.name} (${r.name})`, r.color);
+    }
+  }
+}
+
+/* =========================================================
+   8. LOOP PRINCIPAL (UPDATE)
+========================================================= */
+function update(dt){
+  if(!started || !state) return;
+  worldTime += dt;
+  if(hitstop>0){hitstop-=dt;return;}
+
+  const st = getDerivedStats();
+  if(state.hp>st.maxHp) state.hp=st.maxHp;
+  if(state.mp>st.maxMp) state.mp=st.maxMp;
+
+  // Cooldowns & buffs
+  if(rt.atkCd>0) rt.atkCd-=dt;
+  for(let i=0;i<3;i++) if(rt.skCd[i]>0) rt.skCd[i]=Math.max(0,rt.skCd[i]-dt);
+  if(rt.ironShield>0) rt.ironShield-=dt;
+  if(rt.manaBarrier>0) rt.manaBarrier-=dt;
+  if(rt.taoSeal>0) rt.taoSeal-=dt;
+  if(rt.hurtFlash>0) rt.hurtFlash-=dt;
+  if(shakeAmt>0) shakeAmt=Math.max(0,shakeAmt-dt*24);
+
+  // Passive regen
+  regenTimer+=dt;
+  if(regenTimer>=1.0){
+    regenTimer=0;
+    const hpR = curZone.safe ? st.maxHp*0.14 : st.maxHp*0.015;
+    const mpR = curZone.safe ? st.maxMp*0.18 : (state.cls==="mage"?st.maxMp*0.065:st.maxMp*0.032);
+    if(state.hp>0) state.hp = Math.min(st.maxHp, state.hp+hpR);
+    state.mp = Math.min(st.maxMp, state.mp+mpR);
+  }
+
+  // Movement (joystick + keyboard)
+  let mx = input.jx, my = input.jy;
+  if(input.keys["KeyW"]||input.keys["ArrowUp"]) my-=1;
+  if(input.keys["KeyS"]||input.keys["ArrowDown"]) my+=1;
+  if(input.keys["KeyA"]||input.keys["ArrowLeft"]) mx-=1;
+  if(input.keys["KeyD"]||input.keys["ArrowRight"]) mx+=1;
+  const mlen = Math.hypot(mx,my);
+  if(mlen>1){mx/=mlen;my/=mlen;}
+
+  if(state.hp>0){
+    if(rt.dashT>0){
+      rt.dashT-=dt;
+      const nx=state.px+rt.dashVx*dt, ny=state.py+rt.dashVy*dt;
+      if(isWalkable(nx,state.py)) state.px=nx;
+      if(isWalkable(state.px,ny)) state.py=ny;
+      spawnParticle(state.px,state.py,rand(-20,20),rand(-20,20),"#ffe082",0.22,4);
+      for(const m of mobs.slice()){
+        if(!rt.hitByDash.has(m.id) && dist(state.px,state.py,m.x,m.y)<=32+m.radius){
+          rt.hitByDash.add(m.id);
+          m.stun = m.isBoss ? 0.8 : 1.8;
+          damageMob(m,st.atk*1.75,true,false,14);
+          spawnText(m.x,m.y-28,"STUN!","#ffea00",11);
+        }
+      }
+    } else if(mlen>0.08){
+      rt.ang = Math.atan2(my,mx);
+      const nx = state.px + mx*st.spd*dt;
+      const ny = state.py + my*st.spd*dt;
+      if(isWalkable(nx,state.py)) state.px=nx;
+      if(isWalkable(state.px,ny)) state.py=ny;
+      rt.bob += dt*12;
+      rt.stepDust += dt;
+      if(rt.stepDust>0.16){
+        rt.stepDust=0;
+        spawnParticle(state.px,state.py+10,rand(-12,12),rand(-6,6),"rgba(220,200,165,0.45)",0.28,3);
+      }
+    }
+    if(rt.attackHeld) performBasicAttack();
+  }
+
+  // Pet AI
+  updatePet(dt,st);
+  // Taoist Guardian Summon AI
+  updateSummon(dt);
+  // Mobs & Boss AI
+  updateMobs(dt);
+  // Telegraphs
+  updateTelegraphs(dt);
+  // Projectiles
+  updateProjectiles(dt);
+  // Particles, rings, slashes, texts
+  updateEffects(dt);
+  // Drops & Auto-loot
+  for(let i=drops.length-1;i>=0;i--){
+    const d=drops[i];
+    d.life-=dt;
+    if(d.life<=0){drops.splice(i,1);continue;}
+    const dp=dist(state.px,state.py,d.x,d.y);
+    const dPet=dist(state.pet.x,state.pet.y,d.x,d.y);
+    if(autoLoot && (d.kind==="gold"||d.kind==="hpPot"||d.kind==="mpPot"||d.kind==="stone"||d.kind==="item") && (dp<74||dPet<52)){
+      if(dp<26||dPet<24) pickupDrop(d,i);
+      else{
+        const tx = dPet<dp ? state.pet.x : state.px;
+        const ty = dPet<dp ? state.pet.y : state.py;
+        const a=Math.atan2(ty-d.y,tx-d.x);
+        d.x+=Math.cos(a)*210*dt; d.y+=Math.sin(a)*210*dt;
+      }
+    } else if(dp<24){
+      pickupDrop(d,i);
+    }
+  }
+
+  // Contextual interact target (NPC or Portal)
+  nearTarget = null;
+  let nd=58;
+  for(const n of npcs){
+    const d=dist(state.px,state.py,n.x,n.y);
+    if(d<nd){nd=d;nearTarget={type:"npc",obj:n,label:`💬 ${n.name} (${n.sub})`};}
+  }
+  for(const p of portals){
+    const d=dist(state.px,state.py,p.x,p.y);
+    if(d<50){
+      const locked = p.target!=="town" && !state.unlockedZones.includes(p.target);
+      nearTarget={type:"portal",obj:p,locked,label:locked?`🔒 ${p.full}`:`◈ Entrar: ${p.full}`};
+    }
+  }
+  const ib=$("interact-btn");
+  if(nearTarget){ib.textContent=nearTarget.label;ib.classList.add("show");}
+  else ib.classList.remove("show");
+
+  // Camera smooth follow clamped to map
+  const halfW = (vw/zoom)/2, halfH = (vh/zoom)/2;
+  const maxCamX = Math.max(0, MAP_W*TILE - vw/zoom);
+  const maxCamY = Math.max(0, MAP_H*TILE - vh/zoom);
+  const tCamX = clamp(state.px - halfW, 0, maxCamX);
+  const tCamY = clamp(state.py - halfH, 0, maxCamY);
+  camX += (tCamX - camX)*Math.min(1,dt*8);
+  camY += (tCamY - camY)*Math.min(1,dt*8);
+
+  // Auto-save every 10s
+  saveTimer+=dt;
+  if(saveTimer>=10){saveTimer=0;saveGame();}
+
+  updateHUD(st);
+}
+
+function updatePet(dt,st){
+  const ps = getPetStage();
+  const isTao = state.cls==="taoist";
+  const petDmg = Math.round((st.atk*0.35 + st.mag*0.3 + state.pet.lv*3.5) * ps.dmgMult * (isTao?1.35:1));
+  const petSpd = ps.spd * (isTao?1.25:1);
+  const petCd = ps.cd * (isTao?0.8:1);
+
+  if(state.pet.cd>0) state.pet.cd-=dt;
+  if(state.pet.lunge>0) state.pet.lunge-=dt;
+
+  const target = !curZone.safe ? findNearestMob(240, state.px, state.py) : null;
+  if(target){
+    const d = dist(state.pet.x,state.pet.y,target.x,target.y);
+    if(d > ps.range){
+      const a = Math.atan2(target.y-state.pet.y,target.x-state.pet.x);
+      state.pet.x += Math.cos(a)*petSpd*dt;
+      state.pet.y += Math.sin(a)*petSpd*dt;
+    } else if(state.pet.cd<=0){
+      state.pet.cd = petCd;
+      state.pet.lunge = 0.16;
+      const isCrit = state.pet.lv>=5 && Math.random()<0.2;
+      if(ps.ranged){
+        const a=Math.atan2(target.y-state.pet.y,target.x-state.pet.x);
+        spawnProj({
+          x:state.pet.x,y:state.pet.y,vx:Math.cos(a)*290,vy:Math.sin(a)*290,
+          life:0.75,dmg:petDmg*(isCrit?1.5:1),color:ps.fg,char:"*",friendly:true,radius:11,aoe:ps.aoe
+        });
+      } else {
+        damageMob(target,petDmg*(isCrit?1.5:1),isCrit,false,4);
+      }
+    }
+  } else {
+    // Follow player gently
+    const fx = state.px - Math.cos(rt.ang)*34;
+    const fy = state.py - Math.sin(rt.ang)*34;
+    const d = dist(state.pet.x,state.pet.y,fx,fy);
+    if(d>16){
+      const a=Math.atan2(fy-state.pet.y,fx-state.pet.x);
+      state.pet.x += Math.cos(a)*Math.min(d,petSpd)*dt*1.15;
+      state.pet.y += Math.sin(a)*Math.min(d,petSpd)*dt*1.15;
+    }
+    if(d>280){state.pet.x=fx;state.pet.y=fy;}
+  }
+}
+
+function updateSummon(dt){
+  if(!summon) return;
+  summon.life -= dt;
+  if(summon.life<=0 || summon.hp<=0){
+    burstParticles(summon.x,summon.y,10,"#80cbc4",65,0.4);
+    summon=null;return;
+  }
+  if(summon.cd>0) summon.cd-=dt;
+  const target = !curZone.safe ? findNearestMob(220,summon.x,summon.y) : null;
+  if(target){
+    const d=dist(summon.x,summon.y,target.x,target.y);
+    if(d>34){
+      const a=Math.atan2(target.y-summon.y,target.x-summon.x);
+      summon.x+=Math.cos(a)*132*dt; summon.y+=Math.sin(a)*132*dt;
+    } else if(summon.cd<=0){
+      summon.cd=0.85;
+      spawnSlash(summon.x,summon.y,Math.atan2(target.y-summon.y,target.x-summon.x),32,"#80cbc4",false);
+      damageMob(target,summon.atk,false,false,6);
+    }
+  } else {
+    const fx=state.px+32, fy=state.py+12;
+    const d=dist(summon.x,summon.y,fx,fy);
+    if(d>18){const a=Math.atan2(fy-summon.y,fx-summon.x);summon.x+=Math.cos(a)*130*dt;summon.y+=Math.sin(a)*130*dt;}
+  }
+}
+
+function updateMobs(dt){
+  for(let i=mobs.length-1;i>=0;i--){
+    const m = mobs[i];
+    if(m.hitFlash>0) m.hitFlash-=dt;
+    if(m.poisonT>0){
+      const prevSec = Math.floor(m.poisonT);
+      m.poisonT -= dt;
+      if(Math.floor(m.poisonT)!==prevSec){
+        spawnParticle(m.x+rand(-8,8),m.y-6,0,-24,"#76ff03",0.45,4,"~");
+        damageMob(m,m.poisonDmg,false,true,0);
+        if(m.hp<=0) continue;
+      }
+    }
+    if(m.stun>0){m.stun-=dt;continue;}
+
+    // Boss dash
+    if(m.isBoss && m.dashT>0){
+      m.dashT-=dt;
+      const nx=m.x+m.dashVx*dt, ny=m.y+m.dashVy*dt;
+      if(isWalkable(nx,ny)){m.x=nx;m.y=ny;}
+      if(dist(m.x,m.y,state.px,state.py)<m.radius+18) hurtPlayer(m.atk*1.35);
+      continue;
+    }
+
+    // Boss phase 2 check
+    if(m.isBoss && m.phase===1 && m.hp < m.maxHp*0.5){
+      m.phase = 2;
+      SFX.bossRoar();
+      spawnRing(m.x,m.y,14,120,"#ff1744",0.6,6);
+      spawnText(m.x,m.y-30,"FÚRIA! FASE 2","#ff5252",14,true);
+      addLog(`🔥 ${m.name} entrou na FASE 2!`, "#ff5252");
+      if(!m.summonedP2 && curZone.mobs.length){
+        m.summonedP2 = true;
+        spawnMobInZone(curZone);
+        spawnMobInZone(curZone);
+      }
+    }
+
+    const d = dist(m.x,m.y,state.px,state.py);
+    const aggro = m.isBoss ? 360 : 210;
+    if(m.atkCd>0) m.atkCd-=dt;
+
+    if(d < aggro && state.hp>0){
+      if(d > m.range){
+        const a=Math.atan2(state.py-m.y,state.px-m.x);
+        const sp = m.spd * (m.isBoss&&m.phase===2 ? 1.22 : 1);
+        const nx=m.x+Math.cos(a)*sp*dt, ny=m.y+Math.sin(a)*sp*dt;
+        if(isWalkable(nx,m.y)) m.x=nx;
+        if(isWalkable(m.x,ny)) m.y=ny;
+      } else if(m.atkCd<=0){
+        m.atkCd = m.isBoss ? (m.phase===2?1.05:1.35) : 1.25;
+        if(m.ranged){
+          const a=Math.atan2(state.py-m.y,state.px-m.x);
+          spawnProj({x:m.x,y:m.y,vx:Math.cos(a)*210,vy:Math.sin(a)*210,life:1.3,dmg:m.atk,color:"#ffab91",char:"→",friendly:false,radius:10});
+        } else {
+          hurtPlayer(m.atk, m.poisonAtk);
+        }
+      }
+
+      // Boss special telegraph patterns
+      if(m.isBoss && m.tpl){
+        m.specCd -= dt;
+        if(m.specCd<=0){
+          m.specCd = m.phase===2 ? 3.2 : 4.6;
+          const pat = m.tpl.patterns[randInt(0,m.tpl.patterns.length-1)];
+          if(pat==="charge"){
+            const ang=Math.atan2(state.py-m.y,state.px-m.x);
+            telegraphs.push({
+              kind:"line",x:m.x,y:m.y,ang,len:210,w:36,t:0,dur:0.95,
+              color:"#ff9100",bossId:m.id,dmg:m.atk*1.45,
+              exec:()=>{
+                if(!mobs.includes(m)) return;
+                m.dashT=0.35;m.dashVx=Math.cos(ang)*390;m.dashVy=Math.sin(ang)*390;
+                SFX.bossRoar();
+              }
+            });
+          } else if(pat==="nova"){
+            telegraphs.push({
+              kind:"circle",x:state.px,y:state.py,r:82,t:0,dur:1.0,
+              color:"#ff1744",dmg:m.atk*1.55,
+              exec:(tg)=>{
+                spawnRing(tg.x,tg.y,10,tg.r,"#ff5252",0.35,5,true);
+                burstParticles(tg.x,tg.y,16,"#ff5252",140,0.45);
+                SFX.boom();
+                if(dist(state.px,state.py,tg.x,tg.y)<=tg.r) hurtPlayer(tg.dmg);
+              }
+            });
+          } else if(pat==="meteors"){
+            for(let k=0;k<3;k++){
+              const mx=clamp(state.px+rand(-110,110),64,MAP_W*TILE-64);
+              const my=clamp(state.py+rand(-110,110),64,MAP_H*TILE-64);
+              telegraphs.push({
+                kind:"circle",x:mx,y:my,r:62,t:-k*0.18,dur:0.95,
+                color:"#ff6d00",dmg:m.atk*1.4,
+                exec:(tg)=>{
+                  spawnRing(tg.x,tg.y,6,tg.r,"#ff9100",0.35,5,true);
+                  burstParticles(tg.x,tg.y,14,"#ffab40",125,0.4);
+                  SFX.boom();
+                  if(dist(state.px,state.py,tg.x,tg.y)<=tg.r) hurtPlayer(tg.dmg);
+                }
+              });
+            }
+          } else if(pat==="volley"){
+            const base=Math.atan2(state.py-m.y,state.px-m.x);
+            const count = m.phase===2 ? 5 : 3;
+            for(let k=0;k<count;k++){
+              const a = base + (k-(count-1)/2)*0.28;
+              spawnProj({x:m.x,y:m.y,vx:Math.cos(a)*200,vy:Math.sin(a)*200,life:1.7,dmg:m.atk*1.05,color:"#76ff03",char:"◆",friendly:false,radius:11,poison:true});
+            }
+            SFX.poison();
+          }
+        }
+      }
+    } else {
+      // Gentle idle wander near home
+      const dh=dist(m.x,m.y,m.homeX,m.homeY);
+      if(dh>28){
+        const a=Math.atan2(m.homeY-m.y,m.homeX-m.x);
+        const nx=m.x+Math.cos(a)*m.spd*0.35*dt, ny=m.y+Math.sin(a)*m.spd*0.35*dt;
+        if(isWalkable(nx,ny)){m.x=nx;m.y=ny;}
+      }
+    }
+  }
+}
+
+function updateTelegraphs(dt){
+  for(let i=telegraphs.length-1;i>=0;i--){
+    const tg=telegraphs[i];
+    tg.t+=dt;
+    if(tg.t>=tg.dur){
+      telegraphs.splice(i,1);
+      if(tg.exec) tg.exec(tg);
+    }
+  }
+}
+
+function updateProjectiles(dt){
+  for(let i=0;i<projPool.length;i++){
+    const p=projPool[i];
+    if(!p.active) continue;
+    p.life-=dt;
+    p.x+=p.vx*dt; p.y+=p.vy*dt;
+    if(Math.random()<0.45) spawnParticle(p.x,p.y,rand(-12,12),rand(-12,12),p.color,0.2,2.5);
+    if(p.life<=0 || !isWalkable(p.x,p.y)){
+      if(p.aoe>0) explodeProj(p);
+      p.active=false;continue;
+    }
+    if(p.friendly){
+      for(const m of mobs.slice()){
+        if(dist(p.x,p.y,m.x,m.y)<=p.radius+m.radius){
+          if(p.aoe>0) explodeProj(p);
+          else damageMob(m,p.dmg,Math.random()<0.14,false,5);
+          p.active=false;break;
+        }
+      }
+    } else {
+      if(dist(p.x,p.y,state.px,state.py)<=p.radius+14){
+        hurtPlayer(p.dmg,p.poison);
+        p.active=false;
+      }
+    }
+  }
+}
+function explodeProj(p){
+  SFX.boom();
+  spawnRing(p.x,p.y,8,p.aoe,p.color,0.3,4,true);
+  burstParticles(p.x,p.y,14,p.color,115,0.38);
+  shakeAmt = Math.max(shakeAmt,4.5);
+  for(const m of mobs.slice()){
+    if(dist(p.x,p.y,m.x,m.y)<=p.aoe+m.radius){
+      damageMob(m,p.dmg,Math.random()<0.15,false,12);
+    }
+  }
+}
+
+function updateEffects(dt){
+  for(let i=0;i<particlePool.length;i++){
+    const p=particlePool[i]; if(!p.active) continue;
+    p.life-=dt; if(p.life<=0){p.active=false;continue;}
+    p.x+=p.vx*dt; p.y+=p.vy*dt; p.vx*=0.94; p.vy*=0.94;
+  }
+  for(let i=0;i<ringPool.length;i++){
+    const r=ringPool[i]; if(!r.active) continue;
+    r.life-=dt; if(r.life<=0){r.active=false;continue;}
+    const k = 1 - r.life/r.maxLife;
+    r.r = r.maxR * (0.2 + 0.8*k);
+  }
+  for(let i=0;i<slashPool.length;i++){
+    const s=slashPool[i]; if(!s.active) continue;
+    s.life-=dt; if(s.life<=0){s.active=false;}
+  }
+  for(let i=0;i<textPool.length;i++){
+    const t=textPool[i]; if(!t.active) continue;
+    t.life-=dt; if(t.life<=0){t.active=false;continue;}
+    t.y+=t.vy*dt; t.vy*=0.92;
+  }
+}
+
+/* =========================================================
+   9. RENDERIZAÇÃO (HYBRID ASCII + PIXEL ART)
+========================================================= */
+function drawEntityBlock(x,y,size,bg,fg,glyph,opts={}){
+  const bob = opts.bob || 0;
+  const r = size/2;
+  // Soft shadow
+  ctx.fillStyle="rgba(0,0,0,0.42)";
+  ctx.beginPath();
+  ctx.ellipse(x,y+r*0.72,r*0.85,r*0.36,0,0,Math.PI*2);
+  ctx.fill();
+
+  const sy = y + bob;
+  // Optional aura ring
+  if(opts.aura){
+    ctx.strokeStyle = opts.aura;
+    ctx.lineWidth = opts.auraW || 2.5;
+    ctx.beginPath();
+    ctx.arc(x,sy,r+4+Math.sin(worldTime*6)*2.5,0,Math.PI*2);
+    ctx.stroke();
+  }
+
+  // Colored cell box behind ASCII glyph
+  ctx.fillStyle = opts.flash ? "#ffffff" : bg;
+  ctx.fillRect(x-r,sy-r,size,size);
+  // Pixel highlight & shade
+  ctx.fillStyle="rgba(255,255,255,0.22)";
+  ctx.fillRect(x-r,sy-r,size,3);
+  ctx.fillStyle="rgba(0,0,0,0.34)";
+  ctx.fillRect(x-r,sy+r-3,size,3);
+  ctx.strokeStyle = opts.border || "rgba(255,255,255,0.35)";
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(x-r+0.5,sy-r+0.5,size-1,size-1);
+
+  ctx.fillStyle = opts.flash ? "#000000" : fg;
+  ctx.font = `900 ${Math.floor(size*0.66)}px "Courier New",monospace`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(glyph,x,sy+1);
+}
+
+function render(){
+  if(!ctx) return;
+  ctx.save();
+  ctx.fillStyle="#0d0a10";
+  ctx.fillRect(0,0,vw,vh);
+
+  if(!started || !state){
+    // Animated dark ASCII ember backdrop on start screen
+    ctx.globalAlpha=0.22;
+    ctx.font='bold 18px "Courier New",monospace';
+    ctx.textAlign="center";
+    const cols=Math.ceil(vw/34), rows=Math.ceil(vh/34);
+    for(let r=0;r<rows;r++){
+      for(let c=0;c<cols;c++){
+        const w = Math.sin(worldTime*1.3 + c*0.6 + r*0.4);
+        ctx.fillStyle = w>0.55 ? "#d88a24" : "#3d2842";
+        ctx.fillText(w>0.55?"✦":(w< -0.4?"▓":"·"), c*34+17, r*34+17);
+      }
+    }
+    worldTime += 0.016;
+    ctx.restore();
+    return;
+  }
+
+  const sx = shakeAmt>0 ? rand(-shakeAmt,shakeAmt) : 0;
+  const sy = shakeAmt>0 ? rand(-shakeAmt,shakeAmt) : 0;
+  ctx.scale(zoom,zoom);
+  ctx.translate(-Math.floor(camX)+sx, -Math.floor(camY)+sy);
+
+  // 1. Static cached map (single blit!)
+  if(mapCanvas) ctx.drawImage(mapCanvas,0,0);
+
+  // Animated shimmer on water/hazard tiles visible in viewport
+  const tx0=Math.max(0,Math.floor(camX/TILE)), tx1=Math.min(MAP_W-1,Math.ceil((camX+vw/zoom)/TILE));
+  const ty0=Math.max(0,Math.floor(camY/TILE)), ty1=Math.min(MAP_H-1,Math.ceil((camY+vh/zoom)/TILE));
+  for(let y=ty0;y<=ty1;y++){
+    for(let x=tx0;x<=tx1;x++){
+      const t=mapGrid[y][x];
+      if(t===4||t===7){
+        const pulse = (Math.sin(worldTime*3.5 + x*0.9 + y*1.2)+1)*0.5;
+        ctx.fillStyle = t===7 ? `rgba(255,140,0,${0.08+pulse*0.18})` : `rgba(140,220,255,${0.06+pulse*0.14})`;
+        ctx.fillRect(x*TILE+2,y*TILE+4,TILE-4,TILE-8);
+      }
+    }
+  }
+
+  // 2. Telegraphs (under entities)
+  for(const tg of telegraphs){
+    if(tg.t<0) continue;
+    const p = clamp(tg.t/tg.dur,0,1);
+    const flash = Math.sin(worldTime*32)>0 ? 0.45 : 0.22;
+    ctx.save();
+    if(tg.kind==="circle"){
+      ctx.fillStyle = `rgba(255,40,40,${flash})`;
+      ctx.beginPath(); ctx.arc(tg.x,tg.y,tg.r,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle = tg.color; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(tg.x,tg.y,tg.r*p,0,Math.PI*2); ctx.stroke();
+      ctx.setLineDash([6,4]);
+      ctx.beginPath(); ctx.arc(tg.x,tg.y,tg.r,0,Math.PI*2); ctx.stroke();
+    } else if(tg.kind==="line"){
+      ctx.translate(tg.x,tg.y); ctx.rotate(tg.ang);
+      ctx.fillStyle = `rgba(255,120,0,${flash})`;
+      ctx.fillRect(0,-tg.w/2,tg.len,tg.w);
+      ctx.fillStyle = "rgba(255,60,30,0.42)";
+      ctx.fillRect(0,-tg.w/2,tg.len*p,tg.w);
+      ctx.strokeStyle = "#ffea00"; ctx.lineWidth=2;
+      ctx.strokeRect(0,-tg.w/2,tg.len,tg.w);
+    }
+    ctx.restore();
+  }
+
+  // 3. Portals
+  for(const p of portals){
+    const locked = p.target!=="town" && !state.unlockedZones.includes(p.target);
+    const pulse = Math.sin(worldTime*5)*3;
+    ctx.fillStyle = locked ? "rgba(60,60,70,0.65)" : "rgba(18,12,26,0.85)";
+    ctx.beginPath(); ctx.arc(p.x,p.y,21+pulse*0.4,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle = locked ? "#78909c" : p.color;
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(p.x,p.y,19+pulse*0.5,0,Math.PI*2); ctx.stroke();
+    ctx.fillStyle = locked ? "#90a4ae" : p.color;
+    ctx.font = '900 20px "Courier New",monospace';
+    ctx.textAlign="center"; ctx.textBaseline="middle";
+    ctx.fillText(locked?"×":"◈",p.x,p.y+1);
+    ctx.font = 'bold 9.5px "Courier New",monospace';
+    ctx.fillStyle="#fff5d6";
+    ctx.fillText(p.label,p.x,p.y-26);
+  }
+
+  // 4. Drops
+  for(const d of drops){
+    const bob = Math.sin(worldTime*5 + d.x)*2.5;
+    if(d.kind==="item" && d.item.rarity>=2){
+      ctx.fillStyle = RARITIES[d.item.rarity].color+"33";
+      ctx.fillRect(d.x-4,d.y-36,8,36);
+    }
+    drawEntityBlock(d.x,d.y,17,"#1a1320",d.color,d.glyph,{bob,border:d.color});
+  }
+
+  // 5. NPCs
+  for(const n of npcs){
+    const bob = Math.sin(worldTime*3 + n.x)*1.5;
+    drawEntityBlock(n.x,n.y,26,n.bg,n.fg,n.glyph,{bob,border:"#ffd54f"});
+    ctx.font = 'bold 9.5px "Courier New",monospace';
+    ctx.textAlign="center"; ctx.fillStyle="#ffe082";
+    ctx.fillText(n.name,n.x,n.y-20);
+  }
+
+  // 6. Pet
+  const ps = getPetStage();
+  const petBob = Math.sin(worldTime*7)*2 - (state.pet.lunge>0?4:0);
+  drawEntityBlock(state.pet.x,state.pet.y,Math.round(22*ps.scale),ps.bg,ps.fg,ps.glyph,{
+    bob:petBob,border:ps.fg,aura:state.pet.lv>=16?"rgba(255,213,79,0.55)":null
+  });
+
+  // Taoist Summon
+  if(summon){
+    drawEntityBlock(summon.x,summon.y,22,summon.bg,summon.fg,summon.glyph,{
+      bob:Math.sin(worldTime*6)*1.8,border:"#80cbc4",aura:"rgba(128,203,196,0.4)"
+    });
+  }
+
+  // 7. Mobs & Bosses
+  for(const m of mobs){
+    const bob = Math.sin(worldTime*(m.isBoss?4:5.5)+m.bobOff)*(m.isBoss?2.8:2);
+    const sz = m.isBoss ? 40 : 25;
+    drawEntityBlock(m.x,m.y,sz,m.bg,m.fg,m.glyph,{
+      bob,flash:m.hitFlash>0,
+      border:m.isBoss?(m.phase===2?"#ff1744":"#ffd54f"):(m.poisonT>0?"#76ff03":"rgba(255,255,255,0.28)"),
+      aura:m.isBoss?(m.phase===2?"rgba(255,23,68,0.65)":"rgba(255,193,7,0.48)"):null,
+      auraW:m.isBoss?3.5:2
+    });
+    if(m.stun>0){
+      ctx.fillStyle="#ffea00";ctx.font='bold 11px "Courier New",monospace';ctx.textAlign="center";
+      ctx.fillText("★",m.x,m.y-sz/2-11);
+    }
+    if(!m.isBoss && m.hp<m.maxHp){
+      const bw=26;
+      ctx.fillStyle="#1a0a0a";ctx.fillRect(m.x-bw/2,m.y-sz/2-7,bw,4);
+      ctx.fillStyle="#ef5350";ctx.fillRect(m.x-bw/2,m.y-sz/2-7,bw*clamp(m.hp/m.maxHp,0,1),4);
+    }
+  }
+
+  // 8. Player
+  const cls = CLASSES[state.cls];
+  let pAura = null;
+  if(rt.ironShield>0) pAura="#ffd54f";
+  else if(rt.manaBarrier>0) pAura="#42a5f5";
+  else if(rt.taoSeal>0) pAura="#69f0ae";
+  drawEntityBlock(state.px,state.py,28,cls.tileBg,cls.color,cls.glyph,{
+    bob:Math.sin(rt.bob)*2.2,flash:rt.hurtFlash>0,border:"#ffd54f",aura:pAura,auraW:3
+  });
+
+  // 9. Rings & Slashes
+  for(const r of ringPool){
+    if(!r.active) continue;
+    ctx.globalAlpha = clamp(r.life/r.maxLife,0,1);
+    if(r.fill){
+      ctx.fillStyle=r.color+"44";
+      ctx.beginPath();ctx.arc(r.x,r.y,r.r,0,Math.PI*2);ctx.fill();
+    }
+    ctx.strokeStyle=r.color;ctx.lineWidth=r.lineW;
+    ctx.beginPath();ctx.arc(r.x,r.y,r.r,0,Math.PI*2);ctx.stroke();
+    ctx.globalAlpha=1;
+  }
+  for(const s of slashPool){
+    if(!s.active) continue;
+    const p=s.life/s.maxLife;
+    ctx.save();ctx.translate(s.x,s.y);ctx.globalAlpha=p;
+    ctx.strokeStyle=s.color;ctx.lineWidth=s.spin?8:6;ctx.lineCap="round";
+    if(s.spin){
+      const a0 = (1-p)*Math.PI*4;
+      ctx.beginPath();ctx.arc(0,0,s.r,a0,a0+Math.PI*1.35);ctx.stroke();
+      ctx.beginPath();ctx.arc(0,0,s.r*0.72,a0+Math.PI,a0+Math.PI*2.2);ctx.stroke();
+    } else {
+      ctx.beginPath();ctx.arc(0,0,s.r,s.ang-0.95,s.ang+0.95);ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // 10. Projectiles
+  ctx.textAlign="center";ctx.textBaseline="middle";
+  for(const p of projPool){
+    if(!p.active) continue;
+    ctx.fillStyle=p.color;
+    ctx.font='900 18px "Courier New",monospace';
+    ctx.fillText(p.char,p.x,p.y);
+  }
+
+  // 11. Particles
+  for(const p of particlePool){
+    if(!p.active) continue;
+    ctx.globalAlpha=clamp(p.life/p.maxLife,0,1);
+    ctx.fillStyle=p.color;
+    if(p.char){
+      ctx.font=`bold ${Math.floor(p.size*2.4)}px "Courier New",monospace`;
+      ctx.fillText(p.char,p.x,p.y);
+    } else {
+      ctx.fillRect(p.x-p.size/2,p.y-p.size/2,p.size,p.size);
+    }
+    ctx.globalAlpha=1;
+  }
+
+  // 12. Floating Combat Texts
+  ctx.textAlign="center";
+  for(const t of textPool){
+    if(!t.active) continue;
+    ctx.globalAlpha=clamp(t.life/t.maxLife,0,1);
+    ctx.font=`900 ${t.size}px "Courier New",monospace`;
+    ctx.fillStyle="#000";ctx.fillText(t.text,t.x+1,t.y+1);
+    ctx.fillStyle=t.color;ctx.fillText(t.text,t.x,t.y);
+    ctx.globalAlpha=1;
+  }
+
+  ctx.restore();
+}
+
+/* =========================================================
+   10. HUD & MODAIS (INVENTÁRIO, LOJA, FORJA, CURANDEIRO)
+========================================================= */
+function updateHUD(st){
+  const c=CLASSES[state.cls];
+  $("hud-cls").textContent = c.name;
+  $("hud-lv").textContent = `Nv.${state.lv}`;
+  $("bar-hp").style.width = `${clamp(state.hp/st.maxHp*100,0,100)}%`;
+  $("txt-hp").textContent = `${Math.ceil(state.hp)}/${st.maxHp}`;
+  $("bar-mp").style.width = `${clamp(state.mp/st.maxMp*100,0,100)}%`;
+  $("txt-mp").textContent = `${Math.ceil(state.mp)}/${st.maxMp}`;
+  $("bar-xp").style.width = `${clamp(state.xp/state.xpMax*100,0,100)}%`;
+  $("hud-gold").textContent = `💰 ${state.gold}`;
+  $("hud-stones").textContent = `💎 ${state.stones}`;
+  const ps=getPetStage();
+  $("hud-pet").textContent = `${ps.name} Nv.${state.pet.lv}`;
+  $("hud-pet-lv").textContent = `XP ${Math.floor(state.pet.xp/state.pet.xpMax*100)}%`;
+  $("cnt-hp").textContent = state.hpPot;
+  $("cnt-mp").textContent = state.mpPot;
+  $("btn-autoloot").classList.toggle("active",autoLoot);
+  $("inv-dot").classList.toggle("show",state.newInvDot || state.attrPts>0);
+  if(state.attrPts>0) $("inv-dot").textContent = state.attrPts;
+  else $("inv-dot").textContent = "•";
+
+  // Skill icons & cooldowns
+  $("ico-atk").textContent = c.atkIcon;
+  for(let i=0;i<3;i++){
+    const sk=c.skills[i];
+    $("ico-sk"+(i+1)).textContent=sk.ico;
+    $("lbl-sk"+(i+1)).textContent=sk.name;
+    const btn=$("btn-sk"+(i+1));
+    btn.classList.toggle("no-mp",state.mp<sk.mp);
+    const cd=$("cd-sk"+(i+1));
+    if(rt.skCd[i]>0){cd.classList.add("show");cd.textContent=rt.skCd[i].toFixed(1);}
+    else cd.classList.remove("show");
+  }
+
+  // Boss HP bar
+  const boss = mobs.find(m=>m.isBoss);
+  const bh = $("boss-hud");
+  if(boss){
+    bh.classList.add("show");
+    $("boss-name").textContent = `${boss.name} (Nv.${boss.lv})`;
+    $("boss-phase").textContent = boss.phase===2 ? "🔥 FASE 2" : "FASE 1";
+    $("boss-fill").style.width = `${clamp(boss.hp/boss.maxHp*100,0,100)}%`;
+    $("boss-txt").textContent = `${Math.max(0,Math.ceil(boss.hp))}/${boss.maxHp}`;
+  } else {
+    bh.classList.remove("show");
+  }
+}
+
+function itemStatsSummary(it){
+  const parts=[];
+  if(it.atk) parts.push(`ATQ +${getItemBonus(it,"atk")}`);
+  if(it.mag) parts.push(`MAG +${getItemBonus(it,"mag")}`);
+  if(it.def) parts.push(`DEF +${getItemBonus(it,"def")}`);
+  if(it.hp) parts.push(`HP +${getItemBonus(it,"hp")}`);
+  if(it.mp) parts.push(`MP +${getItemBonus(it,"mp")}`);
+  if(it.crit) parts.push(`CRIT +${Math.round(it.crit*100)}%`);
+  return parts.join(" • ");
+}
+
+function openInventory(tab="bag"){
+  activeInvTab = tab;
+  state.newInvDot = false;
+  document.querySelectorAll("#modal-inv .tab-btn").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+  renderInventoryBody();
+  $("modal-inv").classList.add("open");
+}
+
+function renderInventoryBody(){
+  const body = $("inv-body");
+  const st = getDerivedStats();
+  if(activeInvTab==="bag"){
+    const commons = state.bag.filter(i=>i.rarity===0).length;
+    let html = `<div class="gold-bar"><span>💰 <b>${state.gold}g</b> • 💎 <b>${state.stones}</b> • Bolsa ${state.bag.length}/28</span>`+
+      (commons>0?`<button class="btn-secondary btn-sm" id="btn-sell-commons">Vender Comuns (${commons})</button>`:"")+
+      `</div>`;
+    if(state.bag.length===0){
+      html += `<div class="muted" style="text-align:center;padding:24px 0">Sua bolsa está vazia. Derrote monstros ou visite a Loja!</div>`;
+    } else {
+      html += `<div class="item-grid">`;
+      for(const it of state.bag){
+        const r=RARITIES[it.rarity];
+        const sel = selectedItemUid===it.uid ? "selected" : "";
+        html += `<div class="item-card ${sel}" data-uid="${it.uid}" style="border-color:${r.color}">
+          <div class="item-top"><span class="item-ico" style="color:${r.color}">${it.icon}</span><span style="color:${r.color}">${esc(it.name)}${it.plus>0?` +${it.plus}`:""}</span></div>
+          <div class="item-meta">${r.name} • ${SLOTS.find(s=>s.id===it.slot).name}<br>${itemStatsSummary(it)}</div>
+        </div>`;
+      }
+      html += `</div>`;
+    }
+    const selItem = state.bag.find(i=>i.uid===selectedItemUid);
+    if(selItem){
+      const eq = state.equip[selItem.slot];
+      const r = RARITIES[selItem.rarity];
+      const cmp = (k,label)=>{
+        const nv=getItemBonus(selItem,k), ov=getItemBonus(eq,k);
+        if(!nv && !ov) return "";
+        const df=nv-ov;
+        return `<span class="${df>0?"good":(df<0?"bad":"muted")}">${label}: ${nv} (${df>=0?"+":""}${df})</span> `;
+      };
+      html += `<div class="detail-box">
+        <div style="font-weight:900;color:${r.color};margin-bottom:4px">${esc(selItem.name)}${selItem.plus>0?` +${selItem.plus}`:""} (${r.name})</div>
+        <div style="font-size:10.5px;margin-bottom:8px;line-height:1.5">
+          ${cmp("atk","ATQ")}${cmp("mag","MAG")}${cmp("def","DEF")}${cmp("hp","HP")}${cmp("mp","MP")}
+        </div>
+        <div class="row-gap">
+          <button class="btn-primary btn-sm" id="btn-equip-sel">Equipar</button>
+          <button class="btn-danger btn-sm" id="btn-sell-sel">Vender (+${selItem.sell}g)</button>
+        </div>
+      </div>`;
+    }
+    body.innerHTML = html;
+    body.querySelectorAll(".item-card").forEach(el=>{
+      el.onclick=()=>{SFX.tap();selectedItemUid=el.dataset.uid;renderInventoryBody();};
+    });
+    const sc=$("btn-sell-commons");
+    if(sc) sc.onclick=()=>{
+      let gained=0;
+      state.bag = state.bag.filter(i=>{if(i.rarity===0){gained+=i.sell;return false;}return true;});
+      state.gold+=gained; SFX.gold(); showToast(`Vendeu comuns por +${gained}g!`); saveGame(); renderInventoryBody();
+    };
+    const eqB=$("btn-equip-sel");
+    if(eqB) eqB.onclick=()=>{
+      const idx=state.bag.findIndex(i=>i.uid===selectedItemUid);
+      if(idx<0) return;
+      const it=state.bag.splice(idx,1)[0];
+      const old=state.equip[it.slot];
+      if(old) state.bag.push(old);
+      state.equip[it.slot]=it;
+      selectedItemUid=null;
+      SFX.tap(); showToast(`Equipou ${it.name}!`); saveGame(); renderInventoryBody();
+    };
+    const slB=$("btn-sell-sel");
+    if(slB) slB.onclick=()=>{
+      const idx=state.bag.findIndex(i=>i.uid===selectedItemUid);
+      if(idx<0) return;
+      const it=state.bag.splice(idx,1)[0];
+      state.gold+=it.sell; selectedItemUid=null;
+      SFX.gold(); showToast(`Vendeu por +${it.sell}g!`); saveGame(); renderInventoryBody();
+    };
+  } else if(activeInvTab==="equip"){
+    let html = `<div class="gold-bar"><span><b>${CLASSES[state.cls].name}</b> Nv.${state.lv} • Pontos Livres: <b style="color:#ffd54f">${state.attrPts}</b></span></div>`;
+    html += `<div class="item-grid" style="margin-bottom:8px">`;
+    for(const sl of SLOTS){
+      const it=state.equip[sl.id];
+      const r=it?RARITIES[it.rarity]:null;
+      html += `<div class="item-card" data-unequip="${sl.id}" style="border-color:${r?r.color:"#3c2e40"}">
+        <div class="item-top"><span class="item-ico" style="color:${r?r.color:"#777"}">${sl.icon}</span><span style="color:${r?r.color:"#aaa"}">${it?esc(it.name)+(it.plus>0?` +${it.plus}`:""):sl.name+" (vazio)"}</span></div>
+        <div class="item-meta">${it?itemStatsSummary(it)+"<br><span class='muted'>Toque p/ desequipar</span>":"Nenhum item equipado"}</div>
+      </div>`;
+    }
+    html += `</div><div class="detail-box">
+      <div style="font-weight:900;color:#ffd54f;margin-bottom:4px">Atributos (Toque + para distribuir)</div>
+      <div class="stat-row"><span>Força (ATQ): <b>${state.attrs.str}</b></span><button class="plus-btn" data-attr="str" ${state.attrPts<1?"disabled":""}>+</button></div>
+      <div class="stat-row"><span>Magia (MAG/MP): <b>${state.attrs.mag}</b></span><button class="plus-btn" data-attr="mag" ${state.attrPts<1?"disabled":""}>+</button></div>
+      <div class="stat-row"><span>Vitalidade (HP/DEF): <b>${state.attrs.vit}</b></span><button class="plus-btn" data-attr="vit" ${state.attrPts<1?"disabled":""}>+</button></div>
+      <div class="stat-row"><span>Agilidade (Vel/Crit): <b>${state.attrs.agi}</b></span><button class="plus-btn" data-attr="agi" ${state.attrPts<1?"disabled":""}>+</button></div>
+      <div style="margin-top:8px;font-size:10.5px;color:#d6cbb8;line-height:1.5">
+        ATQ: <b>${st.atk}</b> • MAG: <b>${st.mag}</b> • DEF: <b>${st.def}</b> • CRIT: <b>${Math.round(st.crit*100)}%</b><br>
+        HP Máx: <b>${st.maxHp}</b> • MP Máx: <b>${st.maxMp}</b> • Vel: <b>${Math.round(st.spd)}</b>
+      </div>
+    </div>`;
+    body.innerHTML=html;
+    body.querySelectorAll("[data-unequip]").forEach(el=>{
+      el.onclick=()=>{
+        const s=el.dataset.unequip;
+        if(!state.equip[s]) return;
+        if(state.bag.length>=28){showToast("Bolsa cheia!");return;}
+        state.bag.push(state.equip[s]);state.equip[s]=null;SFX.tap();saveGame();renderInventoryBody();
+      };
+    });
+    body.querySelectorAll("[data-attr]").forEach(el=>{
+      el.onclick=()=>{
+        if(state.attrPts<1) return;
+        state.attrPts--;state.attrs[el.dataset.attr]++;
+        SFX.tap();saveGame();renderInventoryBody();
+      };
+    });
+  } else {
+    const ps = getPetStage();
+    const nextSt = PET_STAGES.find(s=>s.minLv>state.pet.lv);
+    body.innerHTML = `<div class="detail-box" style="text-align:center">
+      <div style="display:inline-flex;width:62px;height:62px;border-radius:8px;background:${ps.bg};color:${ps.fg};border:2px solid ${ps.fg};font-size:36px;font-weight:900;align-items:center;justify-content:center;margin-bottom:6px">${ps.glyph}</div>
+      <div style="font-size:16px;font-weight:900;color:${ps.fg}">${ps.name} • Nv.${state.pet.lv}</div>
+      <div style="font-size:11px;color:#b9f6ca;margin:4px 0">Especial: <b>${ps.special}</b></div>
+      <div style="font-size:11px;color:#d6cbb8;margin-bottom:8px">XP: ${state.pet.xp}/${state.pet.xpMax} • Dano Mult: ${ps.dmgMult}x • ${ps.ranged?"Alcance":"Corpo a Corpo"}</div>
+      ${nextSt?`<div style="font-size:10.5px;color:#ffd54f">Próxima evolução: <b>${nextSt.name}</b> no Nv.${nextSt.minLv}</div>`:`<div style="font-size:11px;color:#ffea00">★ Evolução Máxima Alcançada!</div>`}
+      <div style="margin-top:10px;font-size:10px;color:#a69b8d">Evoluções: Lobo (Nv.1) → Lobo Alfa (Nv.5) → Dragãozinho (Nv.10) → Dragão Ancestral (Nv.16)</div>
+      <div style="margin-top:10px"><button class="btn-secondary btn-sm" id="btn-pet-loot">${autoLoot?"Auto-Coleta: LIGADA":"Auto-Coleta: DESLIGADA"}</button></div>
+    </div>`;
+    $("btn-pet-loot").onclick=()=>{autoLoot=!autoLoot;state.autoLoot=autoLoot;SFX.tap();saveGame();renderInventoryBody();};
+  }
+}
+
+function openNpc(id){
+  const body = $("npc-body");
+  if(id==="healer"){
+    const st=getDerivedStats();
+    state.hp=st.maxHp; state.mp=st.maxMp;
+    SFX.heal();
+    burstParticles(state.px,state.py,18,"#69f0ae",95,0.55,"+");
+    spawnText(state.px,state.py-24,"TOTALMENTE CURADO!","#69f0ae",12);
+    showToast("✚ Curandeiro restaurou todo o seu HP e MP!");
+    return;
+  }
+  if(id==="shop"){
+    $("npc-title").textContent = "🛒 Loja de Sabuk";
+    const renderShop=()=>{
+      const eqPrice = 65 + state.lv*18;
+      body.innerHTML = `<div class="gold-bar"><span>💰 Seu Ouro: <b>${state.gold}g</b> • 💎 Pedras: <b>${state.stones}</b></span></div>
+      <div class="npc-card"><div><b>🧪 Poção de HP (x3)</b><div class="muted" style="font-size:10px">Você tem: ${state.hpPot}</div></div><button class="btn-primary btn-sm" data-buy="hp">45g</button></div>
+      <div class="npc-card"><div><b>💧 Poção de MP (x3)</b><div class="muted" style="font-size:10px">Você tem: ${state.mpPot}</div></div><button class="btn-primary btn-sm" data-buy="mp">45g</button></div>
+      <div class="npc-card"><div><b>💎 Pedra de Forja (x1)</b><div class="muted" style="font-size:10px">Melhora equipamentos no Ferreiro</div></div><button class="btn-primary btn-sm" data-buy="stone">90g</button></div>
+      <div class="npc-card"><div><b>🎁 Baú de Equipamento</b><div class="muted" style="font-size:10px">Item aleatório (Nv.${state.lv}, pode ser Épico+)</div></div><button class="btn-primary btn-sm" data-buy="chest">${eqPrice}g</button></div>`;
+      body.querySelectorAll("[data-buy]").forEach(b=>{
+        b.onclick=()=>{
+          const k=b.dataset.buy;
+          if(k==="hp" && state.gold>=45){state.gold-=45;state.hpPot+=3;SFX.gold();showToast("+3 Poções de HP!");}
+          else if(k==="mp" && state.gold>=45){state.gold-=45;state.mpPot+=3;SFX.gold();showToast("+3 Poções de MP!");}
+          else if(k==="stone" && state.gold>=90){state.gold-=90;state.stones+=1;SFX.gold();showToast("+1 Pedra de Forja!");}
+          else if(k==="chest" && state.gold>=eqPrice){
+            if(state.bag.length>=28){showToast("Bolsa cheia!");return;}
+            state.gold-=eqPrice;
+            const it=generateItem(state.lv, Math.random()<0.08?3:(Math.random()<0.28?2:null));
+            state.bag.push(it); SFX.rare();
+            showToast(`🎁 Obteve: ${it.name} (${RARITIES[it.rarity].name})!`);
+          } else {showToast("Ouro insuficiente!");}
+          saveGame();renderShop();
+        };
+      });
+    };
+    renderShop();
+    $("modal-npc").classList.add("open");
+  } else if(id==="forge"){
+    $("npc-title").textContent = "⚒ Ferreiro / Forja";
+    const renderForge=()=>{
+      const all = [];
+      for(const sl of SLOTS) if(state.equip[sl.id]) all.push({it:state.equip[sl.id],where:"Equip."});
+      for(const it of state.bag) all.push({it,where:"Bolsa"});
+      let html = `<div class="gold-bar"><span>💰 <b>${state.gold}g</b> • 💎 Pedras: <b>${state.stones}</b></span><span class="muted">Cada +1 concede +18% atributos!</span></div>`;
+      if(!all.length) html += `<div class="muted" style="text-align:center;padding:20px">Nenhum equipamento para forjar.</div>`;
+      for(const entry of all){
+        const it=entry.it, r=RARITIES[it.rarity], lv=it.plus||0;
+        const costG = 50 + lv*45 + it.rarity*25;
+        const costS = lv>=2 ? 1 : 0;
+        const chance = Math.max(25, 95 - lv*10);
+        html += `<div class="npc-card" style="border-color:${r.color}">
+          <div><b style="color:${r.color}">${esc(it.name)} +${lv}</b> <span class="muted" style="font-size:10px">[${entry.where}]</span>
+          <div style="font-size:10px;color:#d6cbb8">Chance: <b>${chance}%</b> • Custo: ${costG}g${costS?` + ${costS}💎`:""}</div></div>
+          ${lv>=10?`<span class="good" style="font-weight:900">MÁX</span>`:`<button class="btn-primary btn-sm" data-forge="${it.uid}">Forjar</button>`}
+        </div>`;
+      }
+      body.innerHTML=html;
+      body.querySelectorAll("[data-forge]").forEach(b=>{
+        b.onclick=()=>{
+          const uid=b.dataset.forge;
+          const it=all.find(e=>e.it.uid===uid)?.it;
+          if(!it || (it.plus||0)>=10) return;
+          const lv=it.plus||0;
+          const costG=50+lv*45+it.rarity*25, costS=lv>=2?1:0;
+          if(state.gold<costG || state.stones<costS){showToast("Ouro ou Pedra de Forja insuficiente!");return;}
+          state.gold-=costG; state.stones-=costS;
+          const chance = Math.max(25, 95-lv*10);
+          if(Math.random()*100 < chance){
+            it.plus = lv+1;
+            SFX.forgeOk();
+            burstParticles(state.px,state.py,18,"#ffca28",120,0.5,"*");
+            showToast(`✨ Sucesso! ${it.name} agora é +${it.plus}!`);
+            addLog(`⚒ ${it.name} forjado para +${it.plus}!`, "#ffd54f");
+          } else {
+            SFX.forgeFail();
+            showToast(`💥 Falhou! ${it.name} permaneceu +${lv}.`);
+            addLog(`⚒ Forja falhou em ${it.name} (+${lv}).`, "#ff8a80");
+          }
+          saveGame();renderForge();
+        };
+      });
+    };
+    renderForge();
+    $("modal-npc").classList.add("open");
+  } else if(id==="classmaster"){
+    $("npc-title").textContent = "Mestre das Classes";
+    let html = `<div class="muted" style="font-size:11px;margin-bottom:8px">Troque de classe mantendo nível, ouro, pet e itens!</div>`;
+    for(const k of ["warrior","mage","taoist"]){
+      const c=CLASSES[k];
+      html += `<div class="npc-card" style="border-color:${state.cls===k?"#ffd54f":"#4e3b52"}">
+        <div><b style="color:${c.color}">${c.name}</b> <span class="muted" style="font-size:10px">${c.role}</span><div style="font-size:10px;color:#d6cbb8">${c.passive}</div></div>
+        <button class="btn-${state.cls===k?"secondary":"primary"} btn-sm" data-cls="${k}" ${state.cls===k?"disabled":""}>${state.cls===k?"Atual":"Escolher"}</button>
+      </div>`;
+    }
+    body.innerHTML=html;
+    body.querySelectorAll("[data-cls]").forEach(b=>{
+      b.onclick=()=>{
+        state.cls=b.dataset.cls;
+        const st=getDerivedStats();
+        state.hp=st.maxHp; state.mp=st.maxMp;
+        SFX.rare();
+        showToast(`Classe alterada para ${CLASSES[state.cls].name}!`);
+        saveGame(); $("modal-npc").classList.remove("open");
+      };
+    });
+    $("modal-npc").classList.add("open");
+  }
+}
+
+function openMenuModal(){
+  $("npc-title").textContent = "☰ Menu & Viagem Rápida";
+  const body=$("npc-body");
+  let html = `<div style="font-size:11px;color:#ffd54f;font-weight:900;margin-bottom:6px">Mapas</div>`;
+  for(const z of ZONES){
+    const unl = z.safe || state.unlockedZones.includes(z.id);
+    html += `<div class="npc-card" style="border-color:${curZone.id===z.id?"#ffd54f":"#4e3b52"}">
+      <div><b>${z.name}</b> ${z.safe?"<span class='good'>(Segura)</span>":`<span class='muted'>Nv.${z.reqLv}+</span>`}
+      ${z.boss?`<div style="font-size:9.5px;color:#ffab91">Boss: ${z.boss.name} ${state.bossesCleared.includes(z.id)?"✓":""}</div>`:""}</div>
+      <button class="btn-${unl?"primary":"secondary"} btn-sm" data-go="${z.id}" ${unl?"":"disabled"}>${unl?(curZone.id===z.id?"Reset":"Ir"):"🔒"}</button>
+    </div>`;
+  }
+  html += `<div class="row-gap" style="margin-top:10px;justify-content:center">
+    <button class="btn-secondary btn-sm" id="btn-save-now">💾 Salvar Agora</button>
+    <button class="btn-danger btn-sm" id="btn-reset-all">🗑 Novo Jogo</button>
+  </div>`;
+  body.innerHTML=html;
+  body.querySelectorAll("[data-go]").forEach(b=>{
+    b.onclick=()=>{SFX.tap();$("modal-npc").classList.remove("open");enterZone(b.dataset.go);};
+  });
+  $("btn-save-now").onclick=()=>{saveGame();SFX.gold();showToast("💾 Progresso salvo!");};
+  $("btn-reset-all").onclick=()=>{
+    localStorage.removeItem(SAVE_KEY);
+    $("modal-npc").classList.remove("open");
+    started=false;
+    renderStartScreen();
+    $("start-screen").classList.remove("hidden");
+  };
+  $("modal-npc").classList.add("open");
+}
+
+function triggerInteract(){
+  if(!nearTarget) return;
+  if(nearTarget.type==="npc") openNpc(nearTarget.obj.id);
+  else if(nearTarget.type==="portal"){
+    if(nearTarget.locked) showToast("🔒 Derrote o boss anterior para desbloquear!");
+    else enterZone(nearTarget.obj.target);
+  }
+}
+
+/* =========================================================
+   11. TELA INICIAL, CONTROLES & RESIZE
+========================================================= */
+function renderStartScreen(){
+  const grid = $("class-grid");
+  grid.innerHTML = ["warrior","mage","taoist"].map(k=>{
+    const c=CLASSES[k];
+    return `<div class="class-card ${selectedClass===k?"selected":""}" data-cls="${k}">
+      <div class="class-glyph" style="background:${c.tileBg};color:${c.color}">${c.glyph}</div>
+      <div class="class-info-wrap">
+        <div class="class-name" style="color:${c.color}">${c.name}</div>
+        <div class="class-role">${c.role}</div>
+        <div class="class-stats">HP ${c.hp} • MP ${c.mp} • ATQ ${c.atk} • MAG ${c.mag}</div>
+        <div class="class-skills">${c.skills.map(s=>`${s.ico} ${s.full}`).join("<br>")}</div>
+      </div>
+    </div>`;
+  }).join("");
+  grid.querySelectorAll(".class-card").forEach(el=>{
+    el.onclick=()=>{SFX.unlock();SFX.tap();selectedClass=el.dataset.cls;renderStartScreen();};
+  });
+  const saved = loadGame();
+  $("btn-continue").style.display = saved ? "inline-flex" : "none";
+  if(saved) $("btn-continue").textContent = `Continuar (${CLASSES[saved.cls].name} Nv.${saved.lv})`;
+}
+
+function startGame(isContinue){
+  SFX.unlock();
+  SFX.rare();
+  if(isContinue){
+    const s = loadGame();
+    state = s || defaultState(selectedClass);
+  } else {
+    state = defaultState(selectedClass);
+    // Starter gear
+    state.equip.weapon = generateItem(1,0,"weapon");
+    state.equip.armor = generateItem(1,0,"armor");
+    state.hp = getDerivedStats().maxHp;
+    state.mp = getDerivedStats().maxMp;
+  }
+  autoLoot = state.autoLoot !== false;
+  logLines = [];
+  $("start-screen").classList.add("hidden");
+  started = true;
+  enterZone(state.zoneId || "town");
+}
+
+function resizeCanvas(){
+  dpr = Math.min(window.devicePixelRatio||1, 2);
+  vw = window.innerWidth;
+  vh = window.innerHeight;
+  canvas.width = Math.floor(vw*dpr);
+  canvas.height = Math.floor(vh*dpr);
+  canvas.style.width = vw+"px";
+  canvas.style.height = vh+"px";
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  // Dynamic mobile-friendly zoom so grid cells feel crisp & chunky
+  const short = Math.min(vw,vh);
+  zoom = clamp(short / 410, 0.85, 1.38);
+}
+
+function bindControls(){
+  // Virtual Joystick (touch-action: none, multi-touch pointer events)
+  const jZone = $("joystick-zone"), jKnob = $("joy-knob");
+  const maxR = 44;
+  const resetJoy = ()=>{
+    input.joyId=null;input.jx=0;input.jy=0;
+    jKnob.style.transform="translate(0px,0px)";
+  };
+  jZone.addEventListener("pointerdown",e=>{
+    SFX.unlock();
+    e.preventDefault();
+    input.joyId = e.pointerId;
+    const rect = jZone.getBoundingClientRect();
+    input.joyOriginX = rect.left + rect.width/2;
+    input.joyOriginY = rect.top + rect.height/2;
+    jZone.setPointerCapture(e.pointerId);
+    moveJoy(e);
+  });
+  const moveJoy = e=>{
+    const dx = e.clientX - input.joyOriginX;
+    const dy = e.clientY - input.joyOriginY;
+    const d = Math.hypot(dx,dy);
+    const k = d>maxR ? maxR/d : 1;
+    const cx = dx*k, cy = dy*k;
+    jKnob.style.transform=`translate(${cx}px,${cy}px)`;
+    input.jx = d<6 ? 0 : cx/maxR;
+    input.jy = d<6 ? 0 : cy/maxR;
+  };
+  jZone.addEventListener("pointermove",e=>{if(e.pointerId===input.joyId){e.preventDefault();moveJoy(e);}});
+  jZone.addEventListener("pointerup",e=>{if(e.pointerId===input.joyId) resetJoy();});
+  jZone.addEventListener("pointercancel",e=>{if(e.pointerId===input.joyId) resetJoy();});
+
+  // Action buttons
+  const atkBtn=$("btn-atk");
+  atkBtn.addEventListener("pointerdown",e=>{SFX.unlock();e.preventDefault();rt.attackHeld=true;performBasicAttack();});
+  ["pointerup","pointercancel","pointerleave"].forEach(ev=>atkBtn.addEventListener(ev,()=>{rt.attackHeld=false;}));
+
+  for(let i=0;i<3;i++){
+    $("btn-sk"+(i+1)).addEventListener("pointerdown",e=>{SFX.unlock();e.preventDefault();useSkill(i);});
+  }
+  $("btn-hp").addEventListener("pointerdown",e=>{SFX.unlock();e.preventDefault();useHpPot();});
+  $("btn-mp").addEventListener("pointerdown",e=>{SFX.unlock();e.preventDefault();useMpPot();});
+  $("interact-btn").addEventListener("click",()=>{SFX.unlock();triggerInteract();});
+
+  // Direct canvas tap on nearby NPC/portal in town
+  canvas.addEventListener("pointerdown",e=>{
+    if(!started) return;
+    SFX.unlock();
+    const wx = camX + e.clientX/zoom, wy = camY + e.clientY/zoom;
+    for(const n of npcs){
+      if(dist(wx,wy,n.x,n.y)<30){openNpc(n.id);return;}
+    }
+    for(const p of portals){
+      if(dist(wx,wy,p.x,p.y)<32){
+        if(p.target!=="town"&&!state.unlockedZones.includes(p.target)) showToast("🔒 Portal bloqueado!");
+        else enterZone(p.target);
+        return;
+      }
+    }
+  });
+
+  // HUD buttons
+  $("btn-inv").onclick=()=>{SFX.unlock();SFX.tap();openInventory("bag");};
+  $("btn-menu").onclick=()=>{SFX.unlock();SFX.tap();openMenuModal();};
+  $("btn-autoloot").onclick=()=>{
+    SFX.unlock();SFX.tap();autoLoot=!autoLoot;state.autoLoot=autoLoot;
+    showToast(autoLoot?"🧲 Auto-coleta ativada":"🧲 Auto-coleta desativada");saveGame();
+  };
+  $("btn-mute").onclick=()=>{
+    SFX.unlock();SFX.muted=!SFX.muted;
+    $("btn-mute").textContent = SFX.muted?"🔇":"🔊";
+  };
+  $("btn-continue").onclick=()=>startGame(true);
+  $("btn-newgame").onclick=()=>startGame(false);
+
+  // Modal close & tabs
+  document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>{SFX.tap();$(b.dataset.close).classList.remove("open");});
+  document.querySelectorAll("#modal-inv .tab-btn").forEach(b=>{
+    b.onclick=()=>{
+      SFX.tap();activeInvTab=b.dataset.tab;
+      document.querySelectorAll("#modal-inv .tab-btn").forEach(t=>t.classList.toggle("active",t===b));
+      renderInventoryBody();
+    };
+  });
+
+  // Keyboard bonus controls
+  window.addEventListener("keydown",e=>{
+    input.keys[e.code]=true;
+    if(!started) return;
+    if(e.code==="Space"||e.code==="KeyJ"){e.preventDefault();performBasicAttack();}
+    else if(e.code==="KeyQ") useSkill(0);
+    else if(e.code==="KeyE") useSkill(1);
+    else if(e.code==="KeyR") useSkill(2);
+    else if(e.code==="Digit1") useHpPot();
+    else if(e.code==="Digit2") useMpPot();
+    else if(e.code==="KeyI"||e.code==="KeyB") openInventory("bag");
+    else if(e.code==="KeyF") triggerInteract();
+    else if(e.code==="Escape"){
+      $("modal-inv").classList.remove("open");
+      $("modal-npc").classList.remove("open");
+    }
+  });
+  window.addEventListener("keyup",e=>{input.keys[e.code]=false;});
+  window.addEventListener("visibilitychange",()=>{if(document.hidden) saveGame();});
+  window.addEventListener("beforeunload",saveGame);
+  window.addEventListener("resize",resizeCanvas);
+}
+
+// Helper exposed to Android BackHandler
+window.__mirCloseModal = function(){
+  const inv=$("modal-inv"), npc=$("modal-npc");
+  if(inv && inv.classList.contains("open")){inv.classList.remove("open");return true;}
+  if(npc && npc.classList.contains("open")){npc.classList.remove("open");return true;}
+  return false;
+};
+
+function loop(ts){
+  if(!lastFrame) lastFrame=ts;
+  const dt = Math.min(0.05,(ts-lastFrame)/1000);
+  lastFrame=ts;
+  update(dt);
+  render();
+  requestAnimationFrame(loop);
+}
+
+function init(){
+  canvas = $("game-canvas");
+  ctx = canvas.getContext("2d",{alpha:false});
+  resizeCanvas();
+  renderStartScreen();
+  bindControls();
+  requestAnimationFrame(loop);
+}
+
+init();
+})();
+</script>
+</body>
+</html>
